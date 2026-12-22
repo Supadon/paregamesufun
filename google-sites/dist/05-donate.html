@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>สนับสนุนผู้แปล — แปลเกมสู่ฝัน</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root {
+--oled: #000000;
+--surface: #070b14;
+--surface-2: #0c1222;
+--crystal: #38bdf8;
+--crystal-deep: #2563eb;
+--crystal-soft: #bae6fd;
+--gold: #fbbf24;
+--gold-soft: #fde68a;
+--emerald: #34d399;
+--text-1: #ffffff;
+--text-2: #cbd5e1;
+--text-3: #7c8ba6;
+--line: rgba(255, 255, 255, 0.09);
+--line-soft: rgba(255, 255, 255, 0.06);
+--line-crystal: rgba(56, 189, 248, 0.45);
+--font-display: 'Anuphan', 'IBM Plex Sans Thai', sans-serif;
+--font-body: 'IBM Plex Sans Thai', 'Anuphan', sans-serif;
+--font-hud: 'Space Grotesk', 'Anuphan', sans-serif;
+--ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html {
+background: var(--oled);
+color: var(--text-1);
+font-family: var(--font-body);
+scroll-behavior: smooth;
+-webkit-font-smoothing: antialiased;
+scrollbar-width: thin;
+scrollbar-color: #1e293b #000000;
+}
+body {
+margin: 0;
+padding: 0;
+min-height: 100vh;
+background: var(--oled);
+color: var(--text-1);
+overflow-x: hidden;
+line-height: 1.65;
+}
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #000000; }
+::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--crystal); }
+::selection { background: rgba(56, 189, 248, 0.32); color: #fff; }
+a { color: inherit; text-decoration: none; }
+button, input { font-family: inherit; }
+img { max-width: 100%; display: block; }
+#starfallCanvas {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100%;
+z-index: 0;
+pointer-events: none;
+opacity: 0.75;
+}
+.cosmos-backdrop {
+position: fixed;
+inset: 0;
+z-index: 0;
+pointer-events: none;
+background: radial-gradient(55% 35% at 50% 0%, rgba(37, 99, 235, 0.09) 0%, transparent 70%);
+}
+.page-shell {
+position: relative;
+z-index: 1;
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+}
+.container {
+width: 100%;
+max-width: 1180px;
+margin: 0 auto;
+padding: 0 clamp(16px, 3.5vw, 32px);
+}
+.reveal {
+opacity: 0;
+transform: translate3d(0, 18px, 0);
+transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+}
+.reveal.is-visible {
+opacity: 1;
+transform: translate3d(0, 0, 0);
+}
+.btn-crystal {
+position: relative;
+isolation: isolate;
+overflow: hidden;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+padding: 9px 20px;
+border-radius: 999px;
+border: 1px solid rgba(186, 230, 253, 0.55);
+background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+color: #ffffff;
+font-family: var(--font-display);
+font-size: 13.5px;
+font-weight: 700;
+cursor: pointer;
+box-shadow: 0 0 20px rgba(56, 189, 248, 0.32);
+transition: transform 0.25s var(--ease), box-shadow 0.25s ease, filter 0.25s ease;
+}
+.btn-crystal:hover {
+transform: translateY(-2px);
+filter: brightness(1.07);
+box-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
+}
+.btn-slim {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 7px;
+padding: 8px 16px;
+border-radius: 999px;
+border: 1px solid rgba(255, 255, 255, 0.22);
+background: rgba(255, 255, 255, 0.03);
+color: #e2e8f0;
+font-family: var(--font-display);
+font-size: 13px;
+font-weight: 600;
+cursor: pointer;
+white-space: nowrap;
+transition: all 0.22s var(--ease);
+}
+.btn-slim:hover {
+border-color: var(--crystal);
+background: rgba(56, 189, 248, 0.12);
+color: #ffffff;
+transform: translateY(-1px);
+}
+.btn-slim--gold {
+border-color: rgba(251, 191, 36, 0.42);
+color: var(--gold-soft);
+}
+.btn-slim--gold:hover {
+border-color: var(--gold);
+background: rgba(251, 191, 36, 0.14);
+color: #ffffff;
+}
+.obsidian-panel {
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 14px;
+}
+.obsidian-well {
+background: #04060c;
+border: 1px solid var(--line-soft);
+border-radius: 10px;
+}
+.tag-pill {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+padding: 3px 10px;
+border-radius: 999px;
+font-family: var(--font-display);
+font-size: 11px;
+font-weight: 700;
+background: rgba(255, 255, 255, 0.07);
+border: 1px solid rgba(255, 255, 255, 0.14);
+color: var(--text-2);
+}
+.tag-pill--gold {
+background: rgba(251, 191, 36, 0.14);
+border-color: rgba(251, 191, 36, 0.45);
+color: var(--gold-soft);
+}
+.tag-pill--cyan {
+background: rgba(56, 189, 248, 0.14);
+border-color: rgba(56, 189, 248, 0.45);
+color: var(--crystal-soft);
+}
+.dot-live {
+width: 6px;
+height: 6px;
+border-radius: 50%;
+background: currentColor;
+box-shadow: 0 0 8px currentColor;
+}
+.hero-sleek {
+position: relative;
+width: 100%;
+height: clamp(390px, 52svh, 500px);
+overflow: hidden;
+background: var(--oled);
+display: flex;
+flex-direction: column;
+justify-content: flex-end;
+}
+.hero-slides {
+position: absolute;
+inset: 0;
+z-index: 0;
+}
+.hero-slide {
+position: absolute;
+inset: 0;
+opacity: 0;
+transition: opacity 0.8s ease;
+}
+.hero-slide.is-active { opacity: 1; z-index: 1; }
+.hero-art {
+width: 100%;
+height: 100%;
+object-fit: cover;
+object-position: center 24%;
+transform: scale(1.01);
+}
+.hero-slide.is-active .hero-art {
+animation: kenBurns 7.5s ease-out forwards;
+}
+@keyframes kenBurns {
+from { transform: scale(1.01); }
+to { transform: scale(1.06); }
+}
+.hero-slide::after {
+content: '';
+position: absolute;
+inset: 0;
+background:
+linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.12) 35%, rgba(0,0,0,0.86) 80%, #000000 100%),
+linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.28) 55%, transparent 100%);
+}
+.hero-body {
+position: relative;
+z-index: 3;
+padding-bottom: 22px;
+}
+.hero-title {
+font-family: var(--font-display);
+font-size: clamp(1.85rem, 4vw, 3rem);
+font-weight: 700;
+color: #ffffff;
+line-height: 1.12;
+letter-spacing: -0.02em;
+margin: 10px 0 8px;
+text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
+}
+.hero-desc {
+font-size: 14.5px;
+line-height: 1.7;
+color: #d1ddec;
+margin: 0 0 18px;
+max-width: 540px;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+overflow: hidden;
+}
+.hero-index-bar {
+position: relative;
+z-index: 4;
+border-top: 1px solid rgba(255, 255, 255, 0.1);
+background: rgba(0, 0, 0, 0.55);
+backdrop-filter: blur(10px);
+}
+.hero-index-row {
+display: grid;
+grid-template-columns: repeat(5, 1fr);
+}
+.index-tab {
+position: relative;
+padding: 12px 14px;
+background: transparent;
+border: none;
+border-right: 1px solid rgba(255, 255, 255, 0.06);
+color: var(--text-3);
+text-align: left;
+cursor: pointer;
+display: flex;
+align-items: center;
+gap: 9px;
+min-width: 0;
+transition: color 0.2s ease, background-color 0.2s ease;
+}
+.index-tab:last-child { border-right: none; }
+.index-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.03); }
+.index-tab.is-active { color: #ffffff; }
+.index-num {
+font-family: var(--font-hud);
+font-size: 11px;
+font-weight: 700;
+color: var(--text-3);
+flex-shrink: 0;
+}
+.index-tab.is-active .index-num { color: var(--gold); }
+.index-name {
+font-family: var(--font-display);
+font-size: 13px;
+font-weight: 600;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.index-line {
+position: absolute;
+left: 0;
+top: -1px;
+height: 2px;
+width: 0%;
+background: linear-gradient(90deg, var(--crystal), var(--gold));
+box-shadow: 0 0 10px var(--crystal);
+}
+.index-tab.is-active .index-line {
+animation: fill6s 6s linear forwards;
+}
+@keyframes fill6s { from { width: 0%; } to { width: 100%; } }
+.studio-strip {
+padding: 26px 0;
+border-bottom: 1px solid var(--line-soft);
+}
+.studio-row {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 18px;
+}
+.studio-id {
+display: flex;
+align-items: center;
+gap: 14px;
+}
+.studio-avatar {
+width: 46px;
+height: 46px;
+border-radius: 50%;
+object-fit: cover;
+border: 1px solid rgba(56, 189, 248, 0.45);
+box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+flex-shrink: 0;
+}
+.studio-links {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 8px;
+}
+.section-bar {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 14px;
+margin-bottom: 22px;
+}
+.section-heading {
+font-family: var(--font-display);
+font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+font-weight: 800;
+color: #ffffff;
+margin: 0;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.section-heading::before {
+content: '';
+width: 3px;
+height: 18px;
+border-radius: 999px;
+background: linear-gradient(180deg, var(--crystal), var(--gold));
+}
+.cards-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(192px, 1fr));
+gap: 18px;
+}
+.holo-card {
+--mx: 50%;
+--my: 50%;
+position: relative;
+aspect-ratio: 2 / 3;
+border-radius: 12px;
+overflow: hidden;
+background: var(--surface);
+border: 1px solid rgba(255, 255, 255, 0.11);
+cursor: pointer;
+transition: transform 0.32s var(--ease), border-color 0.25s ease, box-shadow 0.32s ease;
+}
+.holo-card::before {
+content: '';
+position: absolute;
+inset: 0;
+z-index: 3;
+pointer-events: none;
+opacity: 0;
+background: radial-gradient(240px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.22), transparent 70%);
+transition: opacity 0.25s ease;
+}
+.holo-card:hover {
+transform: translateY(-6px);
+border-color: var(--crystal);
+box-shadow: 0 18px 36px -8px rgba(0, 0, 0, 0.92), 0 0 22px -4px rgba(56, 189, 248, 0.35);
+}
+.holo-card:hover::before { opacity: 1; }
+.holo-card__img {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+object-fit: cover;
+transition: transform 0.55s var(--ease);
+}
+.holo-card:hover .holo-card__img { transform: scale(1.05); }
+.holo-card__scrim {
+position: absolute;
+inset: 0;
+z-index: 1;
+background: linear-gradient(180deg, rgba(0,0,0,0.18) 0%, transparent 38%, rgba(0,0,0,0.78) 74%, rgba(0,0,0,0.96) 100%);
+}
+.holo-card__top {
+position: absolute;
+top: 10px;
+left: 10px;
+right: 10px;
+z-index: 4;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.mini-chip {
+padding: 2px 8px;
+border-radius: 999px;
+font-family: var(--font-hud);
+font-size: 10.5px;
+font-weight: 700;
+background: rgba(0, 0, 0, 0.8);
+border: 1px solid rgba(255, 255, 255, 0.16);
+color: #e2e8f0;
+}
+.mini-chip--gold { color: var(--gold); border-color: rgba(251, 191, 36, 0.5); }
+.mini-chip--cyan { color: var(--crystal); border-color: rgba(56, 189, 248, 0.5); }
+.holo-card__body {
+position: absolute;
+left: 12px;
+right: 12px;
+bottom: 12px;
+z-index: 4;
+}
+.holo-card__genre {
+font-family: var(--font-hud);
+font-size: 10px;
+font-weight: 600;
+letter-spacing: 0.06em;
+text-transform: uppercase;
+color: var(--text-3);
+}
+.holo-card__title {
+font-family: var(--font-display);
+font-size: 15px;
+font-weight: 700;
+color: #ffffff;
+margin: 2px 0 8px;
+line-height: 1.28;
+}
+.glow-bar {
+height: 3px;
+width: 100%;
+border-radius: 999px;
+background: rgba(255, 255, 255, 0.12);
+overflow: hidden;
+}
+.glow-bar__fill {
+height: 100%;
+background: linear-gradient(90deg, var(--crystal), var(--gold));
+}
+.slim-ribbons {
+display: grid;
+grid-template-columns: 1.25fr 0.75fr;
+gap: 16px;
+margin: 42px 0 56px;
+}
+.ribbon-bar {
+position: relative;
+overflow: hidden;
+border-radius: 14px;
+padding: 18px 22px;
+background: var(--surface);
+border: 1px solid var(--line);
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 18px;
+cursor: pointer;
+transition: border-color 0.25s ease, transform 0.25s var(--ease), background-color 0.25s ease;
+}
+.ribbon-bar:hover {
+transform: translateY(-3px);
+border-color: var(--line-crystal);
+background: var(--surface-2);
+}
+.mini-thumbs {
+display: flex;
+align-items: center;
+flex-shrink: 0;
+}
+.mini-thumbs img {
+width: 44px;
+height: 58px;
+border-radius: 7px;
+object-fit: cover;
+border: 1px solid rgba(255, 255, 255, 0.22);
+margin-left: -10px;
+box-shadow: -4px 4px 12px rgba(0, 0, 0, 0.7);
+}
+.mini-thumbs img:first-child { margin-left: 0; }
+.toolbar {
+display: flex;
+flex-wrap: wrap;
+gap: 12px;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 24px;
+}
+.search-box {
+position: relative;
+flex: 1 1 240px;
+max-width: 360px;
+}
+.search-input {
+width: 100%;
+padding: 9px 16px 9px 38px;
+border-radius: 999px;
+background: var(--surface);
+border: 1px solid var(--line);
+color: #ffffff;
+font-size: 13.5px;
+outline: none;
+transition: border-color 0.2s ease;
+}
+.search-input:focus { border-color: var(--crystal); }
+.search-ico {
+position: absolute;
+left: 13px;
+top: 50%;
+transform: translateY(-50%);
+color: var(--text-3);
+pointer-events: none;
+}
+.pill-tabs {
+display: inline-flex;
+flex-wrap: wrap;
+gap: 4px;
+padding: 3px;
+border-radius: 999px;
+background: var(--surface);
+border: 1px solid var(--line);
+}
+.pill-tab {
+padding: 6px 14px;
+border-radius: 999px;
+border: none;
+background: transparent;
+color: var(--text-3);
+font-family: var(--font-display);
+font-size: 12.5px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.2s ease;
+}
+.pill-tab:hover { color: #ffffff; }
+.pill-tab.is-active {
+background: rgba(56, 189, 248, 0.18);
+color: #ffffff;
+box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+.detail-backdrop {
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 420px;
+overflow: hidden;
+pointer-events: none;
+z-index: 0;
+}
+.detail-backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; opacity: 0.4; }
+.detail-backdrop::after {
+content: '';
+position: absolute;
+inset: 0;
+background:
+linear-gradient(90deg, #000 0%, rgba(0,0,0,0.38) 50%, #000 100%),
+linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.75) 65%, #000 100%);
+}
+.detail-grid {
+position: relative;
+z-index: 2;
+display: grid;
+grid-template-columns: 270px 1fr;
+gap: 28px;
+align-items: start;
+margin-top: 18px;
+}
+.detail-side {
+position: sticky;
+top: 18px;
+display: flex;
+flex-direction: column;
+gap: 14px;
+}
+.detail-poster-box {
+aspect-ratio: 2 / 3;
+border-radius: 14px;
+overflow: hidden;
+border: 1px solid rgba(255, 255, 255, 0.16);
+box-shadow: 0 20px 48px rgba(0, 0, 0, 0.9);
+background: var(--surface);
+}
+.detail-poster-box img { width: 100%; height: 100%; object-fit: cover; }
+.detail-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.detail-card { padding: 22px 24px; }
+.card-label {
+display: flex;
+align-items: center;
+gap: 8px;
+font-family: var(--font-hud);
+font-size: 11px;
+font-weight: 700;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+color: var(--crystal);
+margin-bottom: 14px;
+}
+.card-label::before {
+content: '';
+width: 5px;
+height: 5px;
+border-radius: 50%;
+background: var(--gold);
+}
+.thai-prose { display: flex; flex-direction: column; gap: 14px; }
+.thai-prose p { margin: 0; font-size: 15px; line-height: 1.9; color: var(--text-2); white-space: pre-line; }
+.detail-lead {
+font-size: 15.5px;
+font-weight: 600;
+line-height: 1.8;
+color: #ffffff;
+margin: 0 0 18px;
+padding-bottom: 16px;
+border-bottom: 1px solid var(--line);
+white-space: pre-line;
+}
+.detail-subhead {
+font-family: var(--font-display);
+font-size: 14px;
+font-weight: 700;
+color: var(--gold-soft);
+margin: 20px 0 10px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.detail-subhead:first-child { margin-top: 0; }
+.detail-subhead--divided { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.detail-subhead-bar { width: 3px; height: 13px; border-radius: 999px; background: var(--gold); }
+.detail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.detail-list li { display: flex; align-items: flex-start; gap: 11px; font-size: 14.5px; line-height: 1.85; color: var(--text-2); }
+.detail-list-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--crystal); margin-top: 10px; flex-shrink: 0; }
+.specs-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.hud-bar-outer { height: 8px; border-radius: 999px; background: #03050a; border: 1px solid var(--line); overflow: hidden; }
+.hud-bar-inner { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--crystal-deep), var(--crystal), var(--gold)); }
+.step-row { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+.step-row:last-child { border-bottom: none; padding-bottom: 0; }
+.step-circle {
+width: 26px;
+height: 26px;
+border-radius: 50%;
+background: rgba(56, 189, 248, 0.14);
+border: 1px solid rgba(56, 189, 248, 0.4);
+color: var(--crystal-soft);
+font-family: var(--font-hud);
+font-size: 12px;
+font-weight: 700;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+}
+.qr-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; max-width: 540px; margin: 0 auto; }
+.qr-box { padding: 14px; cursor: pointer; transition: transform 0.28s var(--ease), border-color 0.25s ease; }
+.qr-box:hover { transform: translateY(-4px); border-color: var(--gold); }
+.lightbox { position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.92); backdrop-filter: blur(14px); display: none; align-items: center; justify-content: center; padding: 20px; }
+.lightbox.is-open { display: flex; }
+.lightbox-inner { max-width: min(92vw, 840px); max-height: 90vh; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.lightbox-inner img { max-width: 100%; max-height: 78vh; border-radius: 12px; border: 1px solid var(--line-crystal); object-fit: contain; }
+.site-footer {
+margin-top: auto;
+padding: 28px 0 34px;
+background: #000000;
+border-top: 1px solid var(--line-soft);
+}
+@media (max-width: 920px) {
+.hero-index-row { display: flex; overflow-x: auto; }
+.index-tab { min-width: 175px; flex: 0 0 auto; }
+.slim-ribbons, .detail-grid { grid-template-columns: 1fr; }
+.detail-side { position: static; max-width: 260px; margin: 0 auto; }
+.specs-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+.cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mini-thumbs { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+*, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="starfallCanvas" aria-hidden="true"></canvas>
+<div class="cosmos-backdrop" aria-hidden="true"></div>
+<div class="page-shell" id="appRoot"></div>
+<div class="lightbox" id="globalLightbox" onclick="App.closeLightbox()">
+  <button type="button" class="btn-slim" style="position:absolute;top:20px;right:20px;padding:8px;border-radius:50%;" onclick="App.closeLightbox()" aria-label="ปิดหน้าต่าง">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+  <div class="lightbox-inner" onclick="event.stopPropagation()">
+    <img id="lightboxImg" src="" alt="Preview" />
+    <div id="lightboxCap" style="font-size:13.5px;color:#dcebff;font-weight:600;text-align:center;"></div>
+  </div>
+</div>
+<script>
+window.__PAGE_VIEW="donate";
+window.__ASSET_FALLBACK_MAP={"1Aa3SARQn7yTBMoo-Qy0XVBok4UP3_z7e":"/logo.jpg","1p5lW-0Ql6CTq5UVXO4_b-T0UqARvORnv":"/kbank-qr.jpg","1wi-x2LB4I_kzB2p6_sJp8FafR_Jrmqtz":"/uploads/1795520245318-capsule_616x353.jpg","1-llQ_s7h7K37ydvMYgHrXCfZShIe8SdE":"/nexusmods-logo.png","1q2A0-oO57Zg6XRfY7khH2lDLW4ukkutr":"/uploads/1791991739523-ss_b408d6ce0763fe4ec7f6ffdfd831d29b85e3aed7_1920x1080.jpg","1sbU3htT2TtSr2wFGDI3LyH4h4HB3lPHU":"/truemoney-qr.jpg","1FjSncHnm1Q7hGis4ck8477Nf0JyHK--t":"/uploads/1791987577654-The_Sims_4_banner.webp","1SKAcFNH6uzODCYAvc5_jUZjSXaf1IMM3":"/uploads/1791993390248-images.jpg","1Emtcx94XwRlCA7KpdF5LoOZAqMjd5sxr":"/uploads/1791996952527-13.jpg","1dOMLHJktyIqw_IpV7cmP_5J0y5EXiLBP":"/uploads/1792175444077-wp15223775.webp","1Ta8nJGtwOZ-mgYheHO9edm5M0U9XKjV-":"/uploads/1787192535261-Sims_4_cover2.webp","1Jq0xd5ItN0ndWjvcFWTQ0YL9HM6ELWYA":"/uploads/1791996837855-14.jpg","1cZAstvFDRNVFwvcMcTHKsmGOohc59qUh":"/uploads/1791991723538-911-operator-1terp.jpg","1dvBjB1m_DotlthYdyw5WGDWcvoMnuJDq":"/uploads/1791997762550-15.jpg","1hwSvIVUzlwnsKUBzH_UvAk0fUXlXcp2w":"/uploads/1791997765365-16.jpg","1sDJKR5XV2DHvgaunFw1W-XbWTN_zOX9a":"/uploads/1791997768537-17.jpg","1dfPSEEZybmFD90XWaXrvbVLJeF5EvW8c":"/uploads/1791997774355-19.jpg","1vnHSzs4-JllKGSM0SQfFtZRpS8CDz0zw":"/uploads/1791997771841-18.jpg","1y0EnCcjNKJnTWjGO_5ylbSw11cVxFRea":"/uploads/1791997803751-23.jpg","1NQaeCu4cho66CrOEFGbXIKNNG52JqoiX":"/uploads/1791997801231-22.jpg","1MPCN_oFkZTYPeYf64N0X3CXs7zjD70zw":"/uploads/1791997780533-21.jpg","1fKakj94MynAnGaoEZuasj7M2KfnKJLgo":"/uploads/1791997776858-20.jpg","16m_nGOa8dle-hzifaYWv3FDaMFVNAuA7":"/uploads/1791997807376-24.jpg","15_WLgmsi7HC_5uswDICJxnJsaYkPGZtV":"/uploads/1791994093404-AQP_Screenshot_8.webp","1hIQBDn3vzGdsW5xMG8Dgo6ehIczCs2JA":"/uploads/1791993643942-641273574_122288276924221306_1276774401788696491_n.jpg","1A5554SO_F6HFPsps_COrNyXahMaVayfw":"/uploads/1791993508094-A_Quiet_Place_The_Road_Ahead__2024__cover_art.jpg","10HMLCRr6t7xRmBX6jBwvoFSVhCj7Epax":"/uploads/1791994280543-thumb-1920-920991.jpg","1otVNZqqo3LwS0RhY6sebhPICuXeQUab9":"/uploads/1791994035505-EGS_UntilDawn_BallisticMoon_S2_1200x1600-021b399d7587ef255b2385e0e5787bc0.jpg","1ij6cAHRU0UFJ4vh5lzaCKSV5Tw6ObanA":"/uploads/1792173863921-bzbFEyekkbOzChcaWQXk2koL.avif","1Tf5dxUp78bGek-56RHyS2r3-wG7aEbPy":"/uploads/1791994278384-co2228_7_.webp","1Af2ZTfctbq3Lt89zN-JugswRjuD2QDvv":"/uploads/1792173975957-37273759-8149-4fd4-a925-c3989c70dcf3.png","1uWt8GjmfO3NWgmmBRhHq_GuoeBdZO7x-":"/uploads/1792174904506-images.png","1i-Q0elgRcBG5-0fyVc42YzdhfIl8bh6Y":"/uploads/1792174516245-490743783_1012642777632411_1166359486084352373_n.jpg","1LlMeIzxzwxHCzy2RC80M0vVW0lH1zpQk":"/uploads/1791994037573-UNTIL-DAWN_PREORDER_STILL_6-scaled.png","16RYvwYlujrJzm-7_aIsryjcRm2tXp3Jf":"/uploads/1792174763175-f316e728cc177e84347f91175c00822f8822f7f5c66dfe1a.avif","1rx_gMXuX3qUa98z19tVOE0uDQYyNRcsv":"/uploads/1792174760938-MV5BY2EzMDIyZWYtOWEyMi00NzJiLTkxMDQtYzlkYzIyZDM5ZmIyXkEyXkFqcGc___V1_.jpg","1_HDX2HCr1CAlfAkdQF3VM4LG0lofp2SZ":"/uploads/1791986887054-TS4_EP20_box_art.webp","1ciLJASGfNT0TQBhUY4yRFIgve3trZHOW":"/uploads/1791986868476-SIMS4EP21_RETAIL_2160x3048rgb_en.webp","18rdmDQJH1nJ2TJ0gg9bDOSjDJFS_6Ihc":"/uploads/1791986861105-Sims_4_cover.webp","1VD0etDdhVquWZQ2-BwufMmZzTum6UQYn":"/uploads/1791986898467-TS4_EP19_box_art.webp","18JR5rQ04PuoHgU9QHviY2btFyKzFRnPJ":"/uploads/1795520289056-the-operator-1pze2.png","13A0Z8omKBefodWMKAklQaHgGf993Jy-o":"/uploads/1791986907426-Sims_4_Life_and_Death_Boxart_2.webp","1-3uQhGHVERS4HInNKL7PAd0vPYuxOnh3":"/uploads/1791986915226-TS4_EP18_box_art.webp","19C2W0B_qHUs1bUjxxwrIgpxqHF-qXJun":"/uploads/1795520307851-Screenshot_2026-11-23_035303.png","1HYh6rsSj_fgQdS3Jy2baueSzLMfdJUpV":"/uploads/1791986923290-The_Sims_4_Cottage_Living_Cover_2.webp","1F5GwVywsBwgVoKwRNaVRvEplFHg8iMtC":"/uploads/1791986942828-The_Sims_4_Get_Famous_Cover_2.webp","1hmiedJB66K0tmvO4kPnrSSsuCxf4WAoN":"/uploads/1791986953489-The_Sims_4_Discover_University_Cover_2.webp","1IRGIuDQOaEOpYLPBsTbeG5Vn6dghxuiL":"/uploads/1791986934356-The_Sims_4_Seasons_Cover_2.webp","1ZcFeybyfvXJvuPX40A3Qdbf-vGQzQjE-":"/uploads/1791986970105-The_Sims_4_Lovestruck_Cover_2.webp","1tLgBlQeJrlcuv3muEcotHNczGWLKlcHe":"/uploads/1791987002412-The_Sims_4_Vampires_Cover_2.webp","1k-RlzoG6xnMkK3sKwZKyLOfDb6wiNvOL":"/uploads/1791986962896-The_Sims_4_High_School_Years_Cover_2.webp","149tOINT3ferwoGb-L8rmIqjDlXcTwOJW":"/uploads/1791986996810-The_Sims_4_Werewolves_Cover_2.webp","1TeBPwlzaLaZyardxxnxAo9cmnU3iFE0I":"/uploads/1791986991124-The_Sims_4_Spa_Day_Cover_2.webp","1-8BfWR6qbeooE6joEYq9se5YVoFixEBE":"/uploads/1791986980015-The_Sims_4_Island_Living_Cover_2.webp","1SxtMRorQ5qvs9QfK2EuvXfGoejVUflg2":"/uploads/1791987072148-The_Sims_4_Laundry_Day_Stuff_Cover.webp","1Tqd6e-yUVKEz7c0i_l1iLhkHvTzVji3d":"/uploads/1792214287842-images__1_.jpg","1LwZlB1wG9UMLrdrx3yzwr9IhnfvwoMjH":"/uploads/1791987077930-BNS_Boxart.webp","148qpdUQY3ooUHwFGv6kYLWdwhKMNwVnh":"/uploads/1792234631018-12ed859831f24dd990d1c80cb79f08e6.webp","1a8MwbgThZXsFT7KTbBfVj8rXKUWhDkA9":"/uploads/1792234734173-walkthroughfeatured.jpg","1VETFH5MLv2HuaNW8J7JgQJLf4LAo0bR_":"/uploads/1792234369695-nwp_fix.png","1X7MJsX60x5bSOA0zvr13SEO4fcXQJuzI":"/uploads/1792237715353-Thai.jpg","10N_pCSFkvHhfMvuo2wJPFU8drB7hxpSk":"/uploads/1792237403274-PlantSimMod_Header.PNG","1wewE0aT-P3rFmqlJ-F0m0sBrbMXMyp1_":"/uploads/1794107070817-The_Sims_4_Realm_of_Magic_Cover_2.webp","1gQY-F3EMgfay0HUjb3RPxjqrIKKg5CNk":"/uploads/1792350906362-10-02-26_3-42-12_PM.png","1WP98-YQj2dK8gjKAi_NTeDunhhBgps3S":"/uploads/1794107121866-The_Sims_4_Cats__26_Dogs_Cover_2.webp"};
+window.__INITIAL_CMS_SNAPSHOT={"spreadsheetId":"1PE8LjaQwSg30NY9qc_h0GdPuN4iENbc4a7nlEJANL7Q","driveFolderId":"1aACw3BNefDJpPDp9qjMSGMvJYBfCV6nY","generatedAt":"2026-11-25T09:33:52.842Z","gamesHeaders":["slug","title","genre","status","progress_percent","hero_rank","hero_badge","version","client","translation_version","file_size","updated_at","short_description","overview","description","cover_image","poster_image","logo_image","video_url","primary_download_label","primary_download_url","extra_downloads_json","team_json","instructions_json","instructions_mac_json","visible"],"gamesRows":[["the-operator","The Operator","Simulation / Mystery","done","100","1","ผลงานแปลใหม่ล่าสุด","v2.3","Epic Game","1.0","7.30 MB","2026-11-24","ม็อดแปลภาษาไทยเกม The Operator ครบทั้งเกม (UI, บทสนทนา, ซับเทปเสียง, เอกสารสืบสวน และหน้าจอเทอร์มินัล) พร้อมฟอนต์ไทยแยกตามสไตล์หน้าจอ ติดตั้งง่ายในคลิกเดียวโดยไม่ทับไฟล์ต้นฉบับ","The Operator เป็นเกมแนวสืบสวนไขปริศนาและจำลองการทำงานบนหน้าจอคอมพิวเตอร์ (Investigation / Simulation) จากสตูดิโอ Bureau 81\n\nคุณจะได้รับบทเป็น Evan TANNER \"โอเปอเรเตอร์\" หน้าใหม่แห่งหน่วยข่าวกรองกลาง FDI (Federal Department of Intelligence) ที่ต้องคอยให้การสนับสนุนเจ้าหน้าที่ภาคสนามแบบเรียลไทม์จากโต๊ะทำงานของคุณเอง\n\nเมื่อคดีฆาตกรรม บุคคลสูญหาย และการโจมตีทางไซเบอร์ทยอยถูกส่งเข้ามา คุณจะต้องใช้ซอฟต์แวร์เฉพาะทางของ FDI ทั้งระบบค้นหาฐานข้อมูลพลเมืองและยานพาหนะ โปรแกรมวิเคราะห์ภาพ-วิดีโอ-เสียง รวมถึงเครื่องสแกนสารเคมีและหน้าจอเทอร์มินัล เพื่อแกะรอยหลักฐาน เชื่อมโยงเบาะแส และเปิดโปงความจริงเบื้องหลังองค์กรลึกลับที่อาจใหญ่กว่าที่คิด","ม็อดแปลภาษาไทยฉบับสมบูรณ์สำหรับเกม The Operator (รองรับตัวเกมเวอร์ชัน PC / BepInEx 5)\n\n[ จุดเด่นของแพตช์ ]\n• แปลภาษาไทยครบทุกส่วนของเกม — ทั้งเมนูหลัก, ระบบ OS ในคอมพิวเตอร์ FDI, บทสนทนาวิทยุ/แชทโต้ตอบ, ซับไตเติลเทปเสียงและรายงานชันสูตร, เอกสารคดี, ฐานข้อมูล และหน้าจอเทอร์มินัล\n• ใช้ฟอนต์ภาษาไทยถึง 10 ตระกูล เลือกจัดวางแยกตามบุคลิกของฟอนต์ต้นฉบับ (ฟอนต์หน้าจอ UI, เทอร์มินัล, เอกสารพิมพ์ดีด, ลายมือบันทึก, หน้าจอดิจิทัล และจอ HAL) พร้อมแก้สระ/วรรณยุกต์ลอยให้แสดงผลถูกต้อง\n• แปลภาพแผนผังโครงสร้างองค์กร FDI (Operator_Schema) ให้สอดคล้องกับคำศัพท์ในเกม\n• คงชื่อตัวละคร รหัส และคำสั่งเทอร์มินัลเฉพาะทางเป็นภาษาอังกฤษ เพื่อให้อ่านและเล่นไขปริศนาได้ตรงตามระบบเกม\n• แพ็คเป็นไฟล์เสริม (TheOperatorThai.dll + TheOperatorThai.pak) ไม่แตะต้องหรือแก้ไขไฟล์ต้นฉบับของตัวเกม ลบออกได้ง่ายทุกเมื่อ\n\n\n[ เครดิต ]\n- ระบบโหลดม็อด: BepInEx 5.4.23.6 / UnityDoorstop / HarmonyX\n- ฟอนต์ไทย: Google Sans, Noto Sans Thai Looped, Chakra Petch, Taviraj, Pattaya, Itim (Cadson Demak / Katatrad), PS LCD 3310 & PS Pimpdeed II New (พงศธรณ์ สระอุทัย), Sarun's ThangLuang (Sarun Noicharoen), RD CHULAJARUEK (Jakkraphan Saengsem) — รายละเอียดไลเซนส์แนบใน CREDITS.txt","https://drive.google.com/thumbnail?id=19C2W0B_qHUs1bUjxxwrIgpxqHF-qXJun&sz=w1920","https://drive.google.com/thumbnail?id=18JR5rQ04PuoHgU9QHviY2btFyKzFRnPJ&sz=w1000","","","Download","https://www.mediafire.com/file/2tdvtgrwnvwyjx3/TheOperator_%25E0%25B8%25A1%25E0%25B9%2587%25E0%25B8%25AD%25E0%25B8%2594%25E0%25B8%25A0%25E0%25B8%25B2%25E0%25B8%25A9%25E0%25B8%25B2%25E0%25B9%2584%25E0%25B8%2597%25E0%25B8%25A2_by_%25E0%25B9%2581%25E0%25B8%259B%25E0%25B8%25A5%25E0%25B9%2580%25E0%25B8%2581%25E0%25B8%25A1%25E0%25B8%25AA%25E0%25B8%25B9%25E0%25B9%2588%25E0%25B8%259D%25E0%25B8%25B1%25E0%25B8%2599.zip/file","","[{\"name\":\"แปลเกมสู่ฝัน\",\"role\":\"ทำม็อด + แปลภาษาไทย\",\"avatar\":\"https://drive.google.com/thumbnail?id=1Aa3SARQn7yTBMoo-Qy0XVBok4UP3_z7e&sz=w400\",\"link\":\"https://www.facebook.com/profile.php?id=61559423189253\"}]","[{\"text\":\"1. เปิดโฟลเดอร์ที่ติดตั้งเกม The Operator\\n   (โฟลเดอร์เดียวกับที่มีไฟล์ OPERATOR.exe)\\n   - Steam: คลิกขวาที่เกม > Manage > Browse local files\\n   - Epic Games: คลิก ... ที่เกม > Manage > เปิดโฟลเดอร์ติดตั้ง\",\"image\":\"\",\"aspectRatio\":\"1:1\"},{\"text\":\"2. แตกไฟล์ทั้งหมดจากไฟล์ .zip นี้ลงไปในโฟลเดอร์เกมโดยตรง\\n   (ให้ winhttp.dll, doorstop_config.ini และโฟลเดอร์ BepInEx\\n    อยู่ในระดับเดียวกับไฟล์ OPERATOR.exe)\",\"image\":\"\",\"aspectRatio\":\"1:1\"},{\"text\":\"3. เปิดเล่นเกมตามปกติได้เลยครับ\",\"image\":\"\",\"aspectRatio\":\"1:1\"},{\"text\":\"[ การตั้งค่าขนาดฟอนต์ (ปรับแต่งเพิ่มเติมได้) ]\\nหลังติดตั้ง สามารถเปิดไฟล์:\\n  BepInEx\\\\config\\\\subthai.theoperator.thai.cfg\\nเพื่อปรับขนาดฟอนต์เฉพาะจุดได้ตามต้องการ:\\n  - ChatLogFontScale       = 1.30  (แชทโต้ตอบด้านขวา)\\n  - ChatAnswerFontScale    = 1.25  (ตัวเลือกตอบด้านขวา)\\n  - AudioSubtitleFontScale = 1.35  (ซับเทปเสียง/รายงานชันสูตร)\\n  - HalTerminalFontScale   = 1.15  (หน้าจอ HAL Hack)\\n  - FolderIconFontScale    = 1.30  (ชื่อไฟล์/โฟลเดอร์บนหน้าจอคอมพิวเตอร์)\\n* แก้ไขและบันทึกไฟล์แล้ว แล้วออกเข้าเกมใหม่\",\"image\":\"\",\"aspectRatio\":\"1:1\"},{\"text\":\"[ วิธีถอนการติดตั้ง ]\\nลบไฟล์ winhttp.dll, doorstop_config.ini, .doorstop_version\\nและโฟลเดอร์ BepInEx ออกจากโฟลเดอร์เกม\\n(ม็อดนี้ไม่ได้แก้ไขไฟล์ต้นฉบับของตัวเกม)\",\"image\":\"\",\"aspectRatio\":\"1:1\"}]","","TRUE"],["inzoi","inZOI","Simulation / Life","done","100","2","แปลไทย 100% · Windows & Mac","Early Access","Steam","1.0","20 MB","2026-10-21","แปลภาษาไทยสำหรับ Zoi นิสัย และระบบแต่งตัวสร้างเมืองสมจริง UE5 100%","inZOI คือเกมจำลองชีวิตสไตล์แซนด์บ็อกซ์เจเนอเรชันใหม่ที่ขับเคลื่อนด้วย Unreal Engine 5 คุณจะสวมบทบาทเป็นผู้สร้างที่คอยบริหารเมือง ควบคุมสิ่งแวดล้อม และสัมผัสเรื่องราวชีวิตอันหลากหลายของ Zois ผู้มีจิตใจและทางเลือกเป็นของตัวเอง","ม็อดภาษาไทยสมบูรณ์แบบสำหรับเกม inZOI เกมจำลองชีวิตภาพสวยสมจริงแห่งยุค แปลภาษาไทยครบทุกเมนูนิสัย บุคลิกภาพ ความต้องการ ระบบแผงงาน และปฏิสัมพันธ์ระหว่าง Zoi 100%","https://drive.google.com/thumbnail?id=1dOMLHJktyIqw_IpV7cmP_5J0y5EXiLBP&sz=w1920","https://drive.google.com/thumbnail?id=1SKAcFNH6uzODCYAvc5_jUZjSXaf1IMM3&sz=w1000","","","ดาวน์โหลดม็อดภาษาไทยสำหรับ Mac (Nexus Mods)","https://www.nexusmods.com/inzoi/mods/671","","[{\"name\":\"แปลเกมสู่ฝัน\",\"role\":\"ผู้แปลหลัก\",\"avatar\":\"https://drive.google.com/thumbnail?id=1Aa3SARQn7yTBMoo-Qy0XVBok4UP3_z7e&sz=w400\",\"link\":\"https://www.facebook.com/profile.php?id=61559423189253\"},{\"name\":\"NoØnetranslator\",\"role\":\"จัดการไฟล์ม็อด\",\"avatar\":\"\",\"link\":\"\"}]","[{\"text\":\"\",\"image\":\"https://drive.google.com/thumbnail?id=1Emtcx94XwRlCA7KpdF5LoOZAqMjd5sxr&sz=w1400\",\"aspectRatio\":\"1:1\"},{\"text\":\"Step 2: Delete old version files\",\"image\":\"https://drive.google.com/thumbnail?id=1Jq0xd5ItN0ndWjvcFWTQ0YL9HM6ELWYA&sz=w1400\",\"aspectRatio\":\"1:1\"},{\"text\":\"\",\"image\":\"https://drive.google.com/thumbnail?id=1dvBjB1m_DotlthYdyw5WGDWcvoMnuJDq&sz=w1400\",\"aspectRatio\":\"1:1\"},{\"text\":\"\",\"image\":\"https://drive.google.com/thumbnail?id=1hwSvIVUzlwnsKUBzH_UvAk0fUXlXcp2w&sz=w1400\",\"aspectRatio\":\"1:1\"},{\"text\":\"\",\"image\":\"https://drive.google.com/thumbnail?id=1sDJKR5XV2DHvgaunFw1W-XbWTN_zOX9a&sz=w1400\",\"aspectRatio\":\"1:1\"},{\"text\":\"\",\"image\":\"https://drive.google.com/thumbnail?id=1vnHSzs4-JllKGSM0SQfFtZRpS8CDz0zw&sz=w1400\",\"aspectRatio\":\"1:1\"},{\"text\":\"\",\"image\":\"https://drive.google.com/thumbnail?id=1dfPSEEZybmFD90XWaXrvbVLJeF5EvW8c&sz=w1400\",\"aspectRatio\":\"1:1\"},{\"text\":\"\",\"image\":\"https://drive.google.com/thumbnail?id=1fKakj94MynAnGaoEZuasj7M2KfnKJLgo&sz=w1400\",\"aspectRatio\":\"1:1\"},{\"text\":\"\",\"image\":\"https://drive.google.com/thumbnail?id=1MPCN_oFkZTYPeYf64N0X3CXs7zjD70zw&sz=w1400\",\"aspectRatio\":\"1:1\"},{\"text\":\"\",\"image\":\"https://drive.google.com/thumbnail?id=1NQaeCu4cho66CrOEFGbXIKNNG52JqoiX&sz=w1400\",\"aspectRatio\":\"1:1\"},{\"text\":\"\",\"image\":\"https://drive.google.com/thumbnail?id=1y0EnCcjNKJnTWjGO_5ylbSw11cVxFRea&sz=w1400\",\"aspectRatio\":\"1:1\"},{\"text\":\"\",\"image\":\"https://drive.google.com/thumbnail?id=16m_nGOa8dle-hzifaYWv3FDaMFVNAuA7&sz=w1400\",\"aspectRatio\":\"1:1\"}]","","TRUE"],["the-sims-4","The Sims 4","Simulation / Life","wip","55","3","เมกะโปรเจกต์ + 27 แพ็กเสริม","V1.127.41.1030","EA App, Steam","1.0","32 MB","2026-10-17","แปลภาษาไทยสำหรับตัวเกมหลัก The Sims 4 (55%) และส่วนเสริม DLC ต่าง ๆ","The Sims 4 คือเกมแนวจำลองชีวิตยอดนิยมระดับโลกที่เปิดโอกาสให้คุณสร้างและควบคุมผู้คน (Sims) ในโลกเสมือนจริงได้อย่างอิสระเต็มที่ ตั้งแต่รูปร่างหน้าตา ลักษณะนิสัย ความสัมพันธ์ หน้าที่การงาน ไปจนถึงการสร้างบ้านในฝันและผจญภัยในส่วนเสริมหลากหลายรูปแบบ","ม็อดภาษาไทยสำหรับเกม The Sims 4 ครอบคลุมเมนู, ปฏิสัมพันธ์, อารมณ์, ปณิธาน, สังคม และคำอธิบายไอเท็มต่าง ๆ ตัวเกมหลักกำลังแปล (55%) และภาคเสริม DLC ทยอยอัปเดตอย่างต่อเนื่อง","https://drive.google.com/thumbnail?id=1FjSncHnm1Q7hGis4ck8477Nf0JyHK--t&sz=w1920","https://drive.google.com/thumbnail?id=1Ta8nJGtwOZ-mgYheHO9edm5M0U9XKjV-&sz=w1000","","https://www.youtube.com/embed/z00mK3Pxc8w","เข้าสู่หน้าดาวน์โหลด","https://www.curseforge.com/sims4/translations/gamesufun-thai-localization","","[{\"name\":\"แปลเกมสู่ฝัน\",\"role\":\"ผู้แปลหลัก\",\"avatar\":\"https://drive.google.com/thumbnail?id=1Aa3SARQn7yTBMoo-Qy0XVBok4UP3_z7e&sz=w400\",\"link\":\"https://www.facebook.com/profile.php?id=61559423189253\"}]","","","TRUE"],["detroit-become-human","Detroit: Become Human","Drama / Interactive Story","done","100","","","Steam, Epic","Steam, Epic","2","16.6 MB","2026-10-16","ผลงานแปลไทยเกม Detroit: Become Human ชะตากรรมของแอนดรอยด์ 3 ตัวเลือก 100%","Detroit: Become Human คือเกมแนวผจญภัยสวมบทบาทเชิงภาพยนตร์ปฏิสัมพันธ์ในโลกอนาคตปี 2038 ที่มีเทคโนโลยีแอนดรอยด์เข้ามามีบทบาทในชีวิตมนุษย์ คุณจะได้ตัดสินใจเลือกการเดินเรื่องผ่านตัวละครแอนดรอยด์ 3 ตัว ซึ่งการกระทำทุกอย่างจะส่งผลต่อความอยู่รอดของพวกมันและทิศทางของประวัติศาสตร์มนุษยชาติ","ผลงานแรกของทางเพจ แปลภาษาไทยสมบูรณ์แบบ 100% ครอบคลุมบทสนทนา ตัวเลือกการตัดสินใจ เมนู และระบบ Flowchart ชะตากรรมทั้งหมดของแอนดรอยด์ทั้ง 3 ตัวละครหลัก","https://drive.google.com/thumbnail?id=10HMLCRr6t7xRmBX6jBwvoFSVhCj7Epax&sz=w1920","https://drive.google.com/thumbnail?id=1Tf5dxUp78bGek-56RHyS2r3-wG7aEbPy&sz=w1000","","","Nexus Mods","https://www.nexusmods.com/detroitbecomehuman/mods/62","","[{\"name\":\"แปลเกมสู่ฝัน\",\"role\":\"แปลภาษาทั้งหมด\",\"avatar\":\"https://drive.google.com/thumbnail?id=1Aa3SARQn7yTBMoo-Qy0XVBok4UP3_z7e&sz=w400\",\"link\":\"https://www.facebook.com/profile.php?id=61559423189253\"},{\"name\":\"NoØnetranslator\",\"role\":\"จัดการไฟล์ม็อด\",\"avatar\":\"\",\"link\":\"\"}]","","","TRUE"],["heavy-rain","Heavy Rain","Drama / Interactive Story","done","100","5","Interactive Drama ระดับตำนาน","","Steam","1.0","918.16 MB","2026-10-16","เกมแนว Interactive Drama ระทึกขวัญระดับตำนาน ตามล่าตัวฆาตกรพับกระดาษ \"Origami Killer\" ผ่าน 4 ตัวละครหลัก ที่ทุกการตัดสินใจและการกดปุ่มส่งผลต่อความเป็นความตายและฉากจบที่แตกแขนงอย่างแท้จริง","Heavy Rain เป็นเกมแนวสืบสวนสอบสวนแนวจิตวิทยา (Psychological Thriller) สไตล์ภาพยนตร์ปฏิสัมพันธ์ (Interactive Drama) จากค่าย Quantic Dream เล่าเรื่องราวท่ามกลางเมืองที่ฝนตกชุกอย่างต่อเนื่อง กับคดีสะเทือนขวัญของ \"Origami Killer\" ฆาตกรต่อเนื่องที่จับเด็กไปขังให้จมน้ำฝน พร้อมทิ้งกระดาษพับรูปสัตว์ไว้ข้างศพ\n\nผู้เล่นจะได้สลับมุมมองควบคุมตัวละครหลัก 4 คนที่มีเป้าหมายและเส้นทางชีวิตต่างกัน ได้แก่ Ethan Mars พ่อผู้ยอมทำทุกอย่างเพื่อช่วยลูกชาย, Norman Jayden เจ้าหน้าที่ FBI ผู้วิเคราะห์พฤติกรรมอาชญากร, Scott Shelby นักสืบเอกชนที่ตามสืบเบาะแสคดีเก่า และ Madison Paige นักข่าวสาวที่บังเอิญเข้ามาพัวพันกับความจริงสุดอันตราย\n\nจุดเด่นของเกมเพลย์เน้นการกดปุ่มตอบสนองตามสถานการณ์ (Quick-Time Events) และระบบทางเลือกแตกแขนงที่ไม่มีคำว่า Game Over หากตัวละครใดตัวละครหนึ่งเสียชีวิต เรื่องราวจะยังดำเนินต่อไปจนถึงบทสรุปที่แตกต่างกันตามการตัดสินใจของคุณ","แปลคำบรรยาย 100%\nแปลข้อความระบบ 90%\n(มีบางจุดที่แก้เป็นไทยไม่ได้)\n\nแปลมือ 100%","https://drive.google.com/thumbnail?id=1Af2ZTfctbq3Lt89zN-JugswRjuD2QDvv&sz=w1920","https://drive.google.com/thumbnail?id=1ij6cAHRU0UFJ4vh5lzaCKSV5Tw6ObanA&sz=w1000","","","Download","https://sites.google.com/view/abaranger/mod/heavy-rain?authuser=0","","[{\"name\":\"แปลเกมสู่ฝัน\",\"role\":\"แปลเนื้อเรื่อง\",\"avatar\":\"https://drive.google.com/thumbnail?id=1Aa3SARQn7yTBMoo-Qy0XVBok4UP3_z7e&sz=w400\",\"link\":\"https://www.facebook.com/profile.php?id=61559423189253\"},{\"name\":\"มาม่าทอด\",\"role\":\"จัดทำไฟล์ม็อดและภาพปก\",\"avatar\":\"https://drive.google.com/thumbnail?id=1hIQBDn3vzGdsW5xMG8Dgo6ehIczCs2JA&sz=w400\",\"link\":\"https://www.facebook.com/profile.php?id=61556639203732\"},{\"name\":\"อาบะป้ง\",\"role\":\"แปลเนื้อเรื่อง\",\"avatar\":\"https://drive.google.com/thumbnail?id=1i-Q0elgRcBG5-0fyVc42YzdhfIl8bh6Y&sz=w400\",\"link\":\"https://www.facebook.com/Abaponnaja\"}]","","","TRUE"],["directive-8020","Directive 8020","Horror / Interactive Story","done","100","4","Sci-Fi Horror · แปลไทยสมบูรณ์","","Steam","1.0","94.1 MB","2026-10-16","เกมแนว Interactive Sci-Fi Horror เอาชีวิตรอดจากซีรีส์ The Dark Pictures เมื่อลูกเรือยานสำรวจต้องเผชิญหน้ากับสิ่งมีชีวิตต่างดาวที่สามารถ \"เลียนแบบ\" มนุษย์ได้อย่างสมบูรณ์แบบ ท่ามกลางความหวาดระแวงที่ทุกการตัดสินใจกำหนดความเป็นความตาย","Directive 8020 เป็นเกมแนวภาพยนตร์สยองขวัญไซไฟ (Cinematic Survival Horror) จากซีรีส์ The Dark Pictures Anthology โดยผู้พัฒนา Supermassive Games เล่าเรื่องราวในยุคอนาคตที่โลกกำลังจะดับสูญ มนุษยชาติจึงส่งยานสำรวจ \"Cassiopeia\" ออกเดินทางข้ามอวกาศมุ่งหน้าสู่ดาวเคราะห์ Tau Ceti f เพื่อค้นหาความหวังและบ้านหลังใหม่\n\nทว่าหลังเกิดเหตุยานตกและขาดการติดต่อกับโลก ลูกเรือกลับต้องเผชิญกับฝันร้ายสุดสะพรึง เมื่อดาวดวงนี้มีสิ่งมีชีวิตปรสิตต่างดาวที่สามารถเปลี่ยนรูปร่างและ \"ลอกเลียนแบบ\" มนุษย์ได้อย่างแนบเนียน ทั้งหน้าตา เสียง และพฤติกรรม ก่อให้เกิดความตึงเครียดและความหวาดระแวงขั้นสุด เมื่อคุณไม่อาจแน่ใจได้เลยว่าคนที่ยืนอยู่ข้างกายคือเพื่อนร่วมทีมตัวจริงหรือตัวประหลาดที่รอจังหวะล่า\n\nตัวเกมยกระดับเกมเพลย์จากภาคก่อนๆ ด้วยการเพิ่มระบบลอบเร้น (Stealth), อุปกรณ์เทคโนโลยีสำหรับตรวจจับและเอาตัวรอด, การควบคุมมุมกล้องแบบเรียลไทม์ และระบบการตัดสินใจแตกแขนงอันเข้มข้น ซึ่งส่งผลต่อความสัมพันธ์และชะตากรรมของลูกเรือทุกคน โดยทุกคนสามารถรอดชีวิตหรือตายได้ตามการกระทำของคุณ","แปลเนื้อเรื่อง ข้อความระบบ 95%","https://drive.google.com/thumbnail?id=16RYvwYlujrJzm-7_aIsryjcRm2tXp3Jf&sz=w1920","https://drive.google.com/thumbnail?id=1rx_gMXuX3qUa98z19tVOE0uDQYyNRcsv&sz=w1000","","","Download","https://www.nexusmods.com/directive8020/mods/14","","[{\"name\":\"แปลเกมสู่ฝัน\",\"role\":\"แปลเนื้อเรื่อง\",\"avatar\":\"https://drive.google.com/thumbnail?id=1Aa3SARQn7yTBMoo-Qy0XVBok4UP3_z7e&sz=w400\",\"link\":\"https://www.facebook.com/profile.php?id=61559423189253\"},{\"name\":\"ไม่พร้อมไม่แจก\",\"role\":\"จัดทำไฟล์ม็อด\",\"avatar\":\"https://drive.google.com/thumbnail?id=1uWt8GjmfO3NWgmmBRhHq_GuoeBdZO7x-&sz=w400\",\"link\":\"https://www.facebook.com/notreadynotgive/\"}]","","","TRUE"],["911-operator","911 Operator","Simulation / Strategy","done","100","","","v1.36","Steam","1.0","15 MB","2026-10-14","แปลภาษาไทยบทพูดสายโทรศัพท์รับแจ้งเหตุฉุกเฉินและคำแนะนำการช่วยชีวิต 100%","911 Operator คือเกมจำลองการทำงานของเจ้าหน้าที่รับสายฉุกเฉิน 911 คุณมีหน้าที่ตอบคำถามสายเรียกเข้า สั่งการหน่วยแพทย์ ตำรวจ และหน่วยดับเพลิงไปแก้สถานการณ์ในแผนที่ของเมืองใดก็ได้ในโลก พร้อมทั้งประเมินความฉุกเฉินและให้คำแนะนำช่วยเหลือชีวิตผู้ประสบภัย","ม็อดภาษาไทยสำหรับเกม 911 Operator แปลภาษาไทยสมบูรณ์แบบ 100% ครอบคลุมทั้งอินเตอร์เฟส รายงานเหตุการณ์จำลอง บทสนทนารับสายของประชาชนกว่า 50 บทสนทนา และขั้นตอนการปฐมพยาบาลเบื้องต้นอย่างถูกต้อง","https://drive.google.com/thumbnail?id=1q2A0-oO57Zg6XRfY7khH2lDLW4ukkutr&sz=w1920","https://drive.google.com/thumbnail?id=1cZAstvFDRNVFwvcMcTHKsmGOohc59qUh&sz=w1000","","","เข้าสู่หน้าดาวน์โหลด","https://www.facebook.com/share/p/1A1rzSKXmD/","","[{\"name\":\"แปลเกมสู่ฝัน\",\"role\":\"ผู้แปลหลัก\",\"avatar\":\"https://drive.google.com/thumbnail?id=1Aa3SARQn7yTBMoo-Qy0XVBok4UP3_z7e&sz=w400\",\"link\":\"https://www.facebook.com/profile.php?id=61559423189253\"}]","","","TRUE"],["a-quiet-place-the-road-ahead","A Quiet Place: The Road Ahead","Adventure / Horror","done","100","","","v1.01","Steam","1.0","18 MB","2026-10-14","แปลไทยบทสนทนา เมนู และระบบวัดระดับเสียงไมโครโฟน 100%","ดินแดนไร้เสียง เควสทางมรณะ (A Quiet Place: The Road Ahead) เป็นเกมผจญภัยสยองขวัญมุมมองบุคคลที่หนึ่งอ้างอิงจากแฟรนไชส์ภาพยนตร์ดัง ดำเนินเรื่องโดยหญิงสาวที่ต้องฝ่าฟันวันสิ้นโลกท่ามกลางอสูรกายต่างดาวที่ออกล่าตามเสียงเท่านั้น ตัวเกมมีระบบใช้เสียงไมโครโฟนจริงของผู้เล่นเพื่อเพิ่มความสมจริง","ม็อดภาษาไทยสมบูรณ์แบบ 100% สำหรับเกม A Quiet Place: The Road Ahead ครอบคลุมบทบรรยายภาษาไทย บทสนทนา เมนูการตั้งค่า การเดินทาง และรายละเอียดการจัดการโรคหอบหืดของตัวเอกเพื่อให้สัมผัสบรรยากาศภาพยนตร์สุดระทึกอย่างชัดเจน","https://drive.google.com/thumbnail?id=15_WLgmsi7HC_5uswDICJxnJsaYkPGZtV&sz=w1920","https://drive.google.com/thumbnail?id=1A5554SO_F6HFPsps_COrNyXahMaVayfw&sz=w1000","","","Nexus Mods","https://www.nexusmods.com/aquietplacetheroadahead/mods/6","","[{\"name\":\"แปลเกมสู่ฝัน\",\"role\":\"ผู้แปลหลัก\",\"avatar\":\"https://drive.google.com/thumbnail?id=1Aa3SARQn7yTBMoo-Qy0XVBok4UP3_z7e&sz=w400\",\"link\":\"https://www.facebook.com/profile.php?id=61559423189253\"},{\"name\":\"มาม่าทอด\",\"role\":\"\",\"avatar\":\"https://drive.google.com/thumbnail?id=1hIQBDn3vzGdsW5xMG8Dgo6ehIczCs2JA&sz=w400\",\"link\":\"https://www.facebook.com/profile.php?id=61556639203732\"}]","","","TRUE"],["until-dawn","Until Dawn","Horror / Interactive Story","done","100","","","2024 Remake","Steam, Epic","1.0","25 MB","2026-10-14","แปลภาษาไทยเมนูและซับไตเติลทางเลือกชะตากรรมของวัยรุ่นทั้ง 8 คน 100%","Until Dawn คือเกมแนวภาพยนตร์ปฏิสัมพันธ์สยองขวัญชื่อดังที่ถูกสร้างขึ้นใหม่บน Unreal Engine 5 ดำเนินเรื่องรอบวัยรุ่น 8 คนที่กลับมารวมตัวกันที่บ้านพักตากอากาศบนภูเขาที่แยกตัวโดดเดี่ยว และถูกคุกคามโดยสิ่งมีชีวิตลึกลับ ทางเลือกทุกข้อของคุณจะส่งผลต่อความอยู่รอดของพวกเขา","ม็อดภาษาไทยสมบูรณ์แบบ 100% สำหรับเกม Until Dawn (2024 Remake) แปลเมนู, บันทึกประวัติ, ท็อตเทม และซับไตเติลทางเลือกทั้งหมดในเกม ร่วมกำหนดชะตาชีวิตตัวละครหลักให้อยู่รอดพ้นคืนฤดูหนาวอันหฤโหดเป็นภาษาไทย","https://drive.google.com/thumbnail?id=1LlMeIzxzwxHCzy2RC80M0vVW0lH1zpQk&sz=w1920","https://drive.google.com/thumbnail?id=1otVNZqqo3LwS0RhY6sebhPICuXeQUab9&sz=w1000","","","Nexus Mods","https://www.nexusmods.com/untildawn/mods/57","","[{\"name\":\"แปลเกมสู่ฝัน\",\"role\":\"ผู้แปลหลัก\",\"avatar\":\"https://drive.google.com/thumbnail?id=1Aa3SARQn7yTBMoo-Qy0XVBok4UP3_z7e&sz=w400\",\"link\":\"https://www.facebook.com/profile.php?id=61559423189253\"},{\"name\":\"มาม่าทอด\",\"role\":\"ทำโลโก้\",\"avatar\":\"https://drive.google.com/thumbnail?id=1hIQBDn3vzGdsW5xMG8Dgo6ehIczCs2JA&sz=w400\",\"link\":\"https://www.facebook.com/profile.php?id=61556639203732\"},{\"name\":\"NoØnetranslator\",\"role\":\"ทำไฟล์ม็อด\",\"avatar\":\"\",\"link\":\"\"}]","","","TRUE"]],"sims4Headers":["id","name","category","status","is_released","progress","version","author","badge_text","description","cover_image","download_url"],"sims4Rows":[["base-game","The Sims 4 Base Game","expansion","wip","TRUE","55","v1.107","","ปล่อยแล้ว (55%)","แปลภาษาไทยสำหรับตัวเกมหลัก The Sims 4 ครอบคลุมเมนูพื้นฐาน ปฏิสัมพันธ์ อารมณ์ ปณิธาน และทักษะ (ความคืบหน้า 55%)","https://drive.google.com/thumbnail?id=18rdmDQJH1nJ2TJ0gg9bDOSjDJFS_6Ihc&sz=w800",""],["ep-royalty-legacy","Royalty & Legacy","expansion","wip","TRUE","99","v1.2","","ปล่อยแล้ว (99%)","แปลภาษาไทยระบบยศ บรรดาศักดิ์ การสืบทอดราชบัลลังก์ กฎหมาย และงานเลี้ยงสังสรรค์ในราชสำนัก (ความคืบหน้า 99%)","https://drive.google.com/thumbnail?id=1ciLJASGfNT0TQBhUY4yRFIgve3trZHOW&sz=w800",""],["ep-adventure-awaits","Adventure Awaits","expansion","wip","TRUE","95","v1.0","","ปล่อยแล้ว (95%)","แปลภาษาไทยการออกสำรวจโบราณสถาน ระบบตั้งแคมป์ เควสล่าสมบัติ และอุปกรณ์เดินป่า (ความคืบหน้า 95%)","https://drive.google.com/thumbnail?id=1_HDX2HCr1CAlfAkdQF3VM4LG0lofp2SZ&sz=w800",""],["ep-enchanted-nature","Enchanted By Nature","expansion","done","TRUE","100","v1.1","","ปล่อยแล้ว (100%)","แปลภาษาไทยเควสป่าต้องมนตร์ พืชพรรณเวทมนตร์ ปฏิสัมพันธ์กับภูต และคาถาธรรมชาติ 100%","https://drive.google.com/thumbnail?id=1VD0etDdhVquWZQ2-BwufMmZzTum6UQYn&sz=w800",""],["ep-life-death","Life & Death","expansion","done","TRUE","100","v1.0","","ปล่อยแล้ว (100%)","แปลภาษาไทยอาชีพยมทูต รายการสิ่งที่ต้องทำก่อนตาย พิธีงานศพ และการกลับชาติมาเกิด 100%","https://drive.google.com/thumbnail?id=13A0Z8omKBefodWMKAklQaHgGf993Jy-o&sz=w800",""],["ep-businesses-hobbies","Businesses & Hobbies","expansion","wip","TRUE","95","v1.0","","ปล่อยแล้ว (95%)","แปลภาษาไทยระบบบริหารจัดการร้านค้า ทักษะงานฝีมือ และระบบลูกค้าสัมพันธ์ (ความคืบหน้า 95%)","https://drive.google.com/thumbnail?id=1-3uQhGHVERS4HInNKL7PAd0vPYuxOnh3&sz=w800",""],["ep-cottage-living","Cottage Living","expansion","wip","TRUE","90","v1.3","","ปล่อยแล้ว (90%)","แปลภาษาไทยการเลี้ยงวัว ไก่ ลามะ การทำสวนผักยักษ์ และงานเทศกาลแฟร์ประจำเมือง (ความคืบหน้า 90%)","https://drive.google.com/thumbnail?id=1HYh6rsSj_fgQdS3Jy2baueSzLMfdJUpV&sz=w800",""],["ep-seasons","Seasons","expansion","wip","TRUE","90","v1.5","","ปล่อยแล้ว (90%)","แปลภาษาไทยระบบสภาพอากาศทั้ง 4 ฤดู ปฏิทินวันหยุด เทศกาลประเพณี และการแต่งกาย (ความคืบหน้า 90%)","https://drive.google.com/thumbnail?id=1IRGIuDQOaEOpYLPBsTbeG5Vn6dghxuiL&sz=w800",""],["ep-get-famous","Get Famous","expansion","wip","TRUE","90","v1.0","","ปล่อยแล้ว (90%)","แปลภาษาไทยสายอาชีพนักแสดง ระบบชื่อเสียง สิทธิพิเศษเซเลบ และการออดิชั่น (ความคืบหน้า 90%)","https://drive.google.com/thumbnail?id=1F5GwVywsBwgVoKwRNaVRvEplFHg8iMtC&sz=w800",""],["ep-discover-university","Discover University","expansion","wip","TRUE","99","v1.0","","ปล่อยแล้ว (99%)","การเข้าเรียนมหาวิทยาลัย หอพักนักศึกษา กิจกรรมหุ่นยนต์ และการทำวิจัย (ความคืบหน้า 99%)","https://drive.google.com/thumbnail?id=1hmiedJB66K0tmvO4kPnrSSsuCxf4WAoN&sz=w800",""],["ep-high-school-years","High School Years","expansion","wip","TRUE","98","v1.0","","ปล่อยแล้ว (98%)","การเรียนในโรงเรียนมัธยม งานพรอม กิจกรรมชมรม และแอปโซเชียล Trendi (ความคืบหน้า 98%)","https://drive.google.com/thumbnail?id=1k-RlzoG6xnMkK3sKwZKyLOfDb6wiNvOL&sz=w800",""],["ep-lovestruck","Lovestruck","expansion","wip","TRUE","95","11 ต.ค. 2569","","ปล่อยแล้ว 95% (11 ต.ค. 2569)","แอปหาคู่ Cupid's Corner พลศาสตร์ความสัมพันธ์ และการออกเดตสุดโรแมนติก (อัปเดต 11 ตุลาคม 2569 ความคืบหน้า 95%)","https://drive.google.com/thumbnail?id=1ZcFeybyfvXJvuPX40A3Qdbf-vGQzQjE-&sz=w800",""],["ep-island-living","Island Living","expansion","wip","TRUE","95","ภาคใหม่กำลังแปล","","ยังไม่ปล่อย (50%)","วิถีชีวิตชาวเกาะ เงือก พายเรือแคนู ดูแลธรรมชาติ และอาชีพนักอนุรักษ์ (ยังไม่ปล่อยดาวน์โหลด)","https://drive.google.com/thumbnail?id=1-8BfWR6qbeooE6joEYq9se5YVoFixEBE&sz=w800",""],["gp-spa-day","Spa Day","gamepack","wip","TRUE","100","v1.0","","ปล่อยแล้ว (60%)","ทักษะสุขภาพ การทำสมาธิ โยคะ อบซาวน่า นวดผ่อนคลาย และทำเล็บ (ความคืบหน้า 60%)","https://drive.google.com/thumbnail?id=1TeBPwlzaLaZyardxxnxAo9cmnU3iFE0I&sz=w800",""],["gp-werewolves","Werewolves","gamepack","wip","TRUE","95","v1.0","","ปล่อยแล้ว (95%)","แปลภาษาไทยสายเลือดมนุษย์หมาป่า ฝูงหมาป่า คืนจันทร์เต็มดวง และประวัติศาสตร์ Moonwood Mill (ความคืบหน้า 95%)","https://drive.google.com/thumbnail?id=149tOINT3ferwoGb-L8rmIqjDlXcTwOJW&sz=w800",""],["gp-vampires","Vampires","gamepack","wip","TRUE","95","v1.0","","ปล่อยแล้ว (95%)","แปลภาษาไทยพลังแวมไพร์ จุดอ่อน การดื่มพลาสมา และคฤหาสน์ Forgotten Hollow (ความคืบหน้า 95%)","https://drive.google.com/thumbnail?id=1tLgBlQeJrlcuv3muEcotHNczGWLKlcHe&sz=w800",""],["sp-laundry-day","Laundry Day Stuff","stuffpack","wip","TRUE","95","v1.0","","ปล่อยแล้ว (95%)","เครื่องซักผ้า ราวตากผ้า กะละมังซักมือ และสไตล์ตกแต่งบ้านชนบท (ความคืบหน้า 95%)","https://drive.google.com/thumbnail?id=1SxtMRorQ5qvs9QfK2EuvXfGoejVUflg2&sz=w800",""],["sp-bowling-night","Bowling Night Stuff","stuffpack","wip","TRUE","95","v1.0","","ปล่อยแล้ว (95%)","ลานโบว์ลิ่ง เสื้อผ้าสไตล์เรโทร ทักษะการโยนโบว์ลิ่ง และเพลงยุคคลาสสิก (ความคืบหน้า 95%)","https://drive.google.com/thumbnail?id=1LwZlB1wG9UMLrdrx3yzwr9IhnfvwoMjH&sz=w800",""],["khlas-males-interactions","Khlas Males Interactions 1.8","mod","done","TRUE","100","v1.0","Khlas","","หากพบปัญหาอะไรสามารถ inbox แฟนเพจได้เลยครับ ไม่ว่าจะเป็นเรื่องการแปล สามารถติชมได้ หรือ หากคิดว่าแปลประโยคนี้แบบไหนจะไพเราะ inbox มาได้เลยครับ เพื่ออัพเดทคุณภาพให้ดียิ่งขึ้นครับ","https://drive.google.com/thumbnail?id=1Tqd6e-yUVKEz7c0i_l1iLhkHvTzVji3d&sz=w800","https://www.patreon.com/GameSuFun/posts/aecchkm-d-khlas-150216175"],["Nisas-Wicked-Perversions","Nisa’s Wicked Perversions","mod","done","TRUE","100","v1.0","Nisa K.","","","https://drive.google.com/thumbnail?id=1VETFH5MLv2HuaNW8J7JgQJLf4LAo0bR_&sz=w800","https://www.patreon.com/GameSuFun/posts/nisas-wicked-147918166"],["WickedWhims","WickedWhims","mod","done","TRUE","100","v1.0","TURBODRIVER","","","https://drive.google.com/thumbnail?id=148qpdUQY3ooUHwFGv6kYLWdwhKMNwVnh&sz=w800","https://www.patreon.com/GameSuFun/posts/wickedwhims-v187-147223805"],["Child-Birth","Pandasama - Child Birth","mod","done","TRUE","100","v1.0","PandaSama","","","https://drive.google.com/thumbnail?id=1a8MwbgThZXsFT7KTbBfVj8rXKUWhDkA9&sz=w800","https://www.patreon.com/GameSuFun/posts/pandasama-child-138891910"],["Expanded-Plantsims","Expanded Plantsims","mod","done","TRUE","100","v1.0","SpinningPlumbobs","","","https://drive.google.com/thumbnail?id=10N_pCSFkvHhfMvuo2wJPFU8drB7hxpSk&sz=w800","https://www.patreon.com/GameSuFun/posts/expanded-mod-r-134632630"],["Omegaverse","Omegaverse","mod","done","TRUE","100","v1.0","llazyneiph","","","https://drive.google.com/thumbnail?id=1X7MJsX60x5bSOA0zvr13SEO4fcXQJuzI&sz=w800","https://www.patreon.com/GameSuFun/posts/omegaverse-v2-1-134630837"],["underwater-diving-mod","Underwater Diving Mod","mod","wip","TRUE","95","v1.0","SpinningPlumbobs","","","https://drive.google.com/thumbnail?id=1gQY-F3EMgfay0HUjb3RPxjqrIKKg5CNk&sz=w800","https://www.patreon.com/GameSuFun/posts/underwater-mod-172734555/"],["realm-of-magic","Realm of Magic","gamepack","wip","TRUE","95","v1.0","","","","https://drive.google.com/thumbnail?id=1wewE0aT-P3rFmqlJ-F0m0sBrbMXMyp1_&sz=w800",""],["cats-and -dogs","Cats & Dogs","expansion","wip","FALSE","1","v1.0","","","","https://drive.google.com/thumbnail?id=1WP98-YQj2dK8gjKAi_NTeDunhhBgps3S&sz=w800",""]],"teamHeaders":["name","role","avatar","link"],"teamRows":[["แปลเกมสู่ฝัน","ผู้ก่อตั้ง & นักแปลหลัก","https://drive.google.com/thumbnail?id=1Aa3SARQn7yTBMoo-Qy0XVBok4UP3_z7e&sz=w400","https://www.facebook.com/profile.php?id=61559423189253"],["NoØnetranslator","ผู้ร่วมสร้างสรรค์ผลงาน","",""],["TAKEONE","ผู้ร่วมสร้างสรรค์ผลงาน","",""],["มาม่าทอด","ผู้ร่วมสร้างสรรค์ผลงาน","https://drive.google.com/thumbnail?id=1hIQBDn3vzGdsW5xMG8Dgo6ehIczCs2JA&sz=w400","https://www.facebook.com/profile.php?id=61556639203732"],["อาบะป้ง","ผู้ร่วมสร้างสรรค์ผลงาน","https://drive.google.com/thumbnail?id=1i-Q0elgRcBG5-0fyVc42YzdhfIl8bh6Y&sz=w400","https://www.facebook.com/Abaponnaja"],["ไม่พร้อมไม่แจก","ผู้ร่วมสร้างสรรค์ผลงาน","https://drive.google.com/thumbnail?id=1uWt8GjmfO3NWgmmBRhHq_GuoeBdZO7x-&sz=w400","https://www.facebook.com/notreadynotgive/"]],"settingsHeaders":["key","value","note"],"settingsRows":[["site_title","แปลเกมสู่ฝัน","ชื่อเว็บไซต์หลัก"],["site_subtitle","Thai PC Game Localization Observatory","คำโปรยรอง"],["hero_statement","นักแปลเกม PC อิสระชาวไทย แปลด้วยใจเพื่อให้ทุกคนสัมผัสเรื่องราวในเกมที่รักโดยไร้กำแพงภาษา — ดาวน์โหลดฟรี 100%","คำอธิบายพันธกิจเพจ"],["logo_image","https://drive.google.com/thumbnail?id=1Aa3SARQn7yTBMoo-Qy0XVBok4UP3_z7e&sz=w400","โลโก้เพจ แปลเกมสู่ฝัน"],["kbank_qr_image","https://drive.google.com/thumbnail?id=1p5lW-0Ql6CTq5UVXO4_b-T0UqARvORnv&sz=w1000","QR Code MAKE by KBank / พร้อมเพย์"],["truemoney_qr_image","https://drive.google.com/thumbnail?id=1sbU3htT2TtSr2wFGDI3LyH4h4HB3lPHU&sz=w1000","QR Code TrueMoney Wallet"],["nexusmods_logo_image","https://drive.google.com/thumbnail?id=1-llQ_s7h7K37ydvMYgHrXCfZShIe8SdE&sz=w400","ไอคอน Nexus Mods"],["facebook_url","https://www.facebook.com/profile.php?id=61559423189253","ลิงก์เพจ Facebook"],["nexusmods_url","https://www.nexusmods.com/profile/GameSuFun/mods","ลิงก์โปรไฟล์ Nexus Mods"],["patreon_url","https://www.patreon.com/GameSuFun","ลิงก์คลังม็อดเสริม Patreon (ฟรี)"],["discord_url","https://discord.gg","ลิงก์ Discord ชุมชน"],["nav_home_url","","เว้นว่างได้ หรือใส่ลิงก์หน้าแรกของ Google Sites เช่น /view/gamesufun/หน้าแรก"],["nav_catalog_url","","ใส่ลิงก์หน้าคลังม็อดของ Google Sites เมื่อสร้างหน้าแยก (ถ้าเว้นว่างจะเปิดในหน้าเดียวทันที)"],["nav_sims4_url","","ใส่ลิงก์หน้า The Sims 4 ของ Google Sites เมื่อสร้างหน้าแยก"],["nav_inzoi_url","","ใส่ลิงก์หน้า inZOI ของ Google Sites เมื่อสร้างหน้าแยก"],["nav_donate_url","","ใส่ลิงก์หน้าโดเนทของ Google Sites เมื่อสร้างหน้าแยก"]]};
+</script>
+<script>
+const CMS_CACHE_KEY = 'gamesufun_cms_v1';
+const CMS_CACHE_TTL_MS = 1000 * 60 * 3; // 3 minutes
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(field);
+        field = '';
+      } else if (ch === '\r' && next === '\n') {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+        i++;
+      } else if (ch === '\n' || ch === '\r') {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+      } else {
+        field += ch;
+      }
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows;
+}
+function rowsToObjects(headers, rows) {
+  return rows
+    .filter((r) => r && r.some((cell) => String(cell || '').trim() !== ''))
+    .map((r) => {
+      const obj = {};
+      headers.forEach((h, idx) => {
+        obj[h.trim()] = r[idx] !== undefined ? String(r[idx]).trim() : '';
+      });
+      return obj;
+    });
+}
+function safeJson(str, fallback) {
+  if (!str) return fallback;
+  try {
+    return JSON.parse(str);
+  } catch {
+    return fallback;
+  }
+}
+function normalizeImageUrl(url, size = 1200) {
+  if (!url) return '';
+  const str = String(url).trim();
+  const driveIdMatch =
+    str.match(/[?&]id=([a-zA-Z0-9_-]{20,})/) ||
+    str.match(/\/d\/([a-zA-Z0-9_-]{20,})/);
+  if (driveIdMatch) {
+    return `https://drive.google.com/thumbnail?id=${driveIdMatch[1]}&sz=w${size}`;
+  }
+  return str;
+}
+window.__imgFallback = function (imgEl, driveOrOrigUrl) {
+  if (!imgEl || imgEl.dataset.fallbackStage === '2') return;
+  const map = window.__ASSET_FALLBACK_MAP || {};
+  const idMatch = String(driveOrOrigUrl || '').match(/[?&]id=([a-zA-Z0-9_-]{20,})/);
+  const relPath = idMatch ? map[idMatch[1]] : (String(driveOrOrigUrl || '').startsWith('/') ? driveOrOrigUrl : null);
+  if (!imgEl.dataset.fallbackStage && relPath) {
+    imgEl.dataset.fallbackStage = '1';
+    if (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      imgEl.src = '../../public' + relPath;
+      return;
+    }
+    imgEl.src = 'https://raw.githubusercontent.com/Supadon/paregamesufun/main/public' + encodeURI(relPath);
+    return;
+  }
+  imgEl.dataset.fallbackStage = '2';
+  imgEl.style.opacity = '0.25';
+};
+function buildDataset(raw) {
+  const settingsList = rowsToObjects(raw.settingsHeaders, raw.settingsRows);
+  const settings = {};
+  for (const s of settingsList) {
+    if (s.key) settings[s.key] = s.value || '';
+  }
+  const team = rowsToObjects(raw.teamHeaders, raw.teamRows).map((m) => ({
+    name: m.name,
+    role: m.role || '',
+    avatar: normalizeImageUrl(m.avatar, 400),
+    rawAvatar: m.avatar || '',
+    link: m.link || '',
+  }));
+  const games = rowsToObjects(raw.gamesHeaders, raw.gamesRows)
+    .filter((g) => String(g.visible || 'TRUE').toUpperCase() !== 'FALSE')
+    .map((g) => {
+      const downloads = [];
+      if (g.primary_download_url) {
+        downloads.push({
+          label: g.primary_download_label || 'ดาวน์โหลดม็อดภาษาไทย',
+          url: g.primary_download_url,
+          type: 'primary',
+        });
+      }
+      for (const extra of safeJson(g.extra_downloads_json, [])) {
+        if (extra?.url) downloads.push(extra);
+      }
+      return {
+        slug: g.slug,
+        title: g.title,
+        genre: g.genre || 'PC Game',
+        status: g.status === 'wip' ? 'wip' : 'done',
+        progress: Math.max(0, Math.min(100, parseInt(g.progress_percent || '100', 10) || 0)),
+        heroRank: g.hero_rank ? parseInt(g.hero_rank, 10) : 999,
+        heroBadge: g.hero_badge || (g.status === 'done' ? 'แปลไทยสมบูรณ์ 100%' : 'กำลังพัฒนา'),
+        version: g.version || 'Latest',
+        client: g.client || 'PC',
+        translationVersion: g.translation_version || '1.0',
+        fileSize: g.file_size || 'N/A',
+        updatedAt: g.updated_at || '',
+        shortDescription: g.short_description || '',
+        overview: g.overview || '',
+        description: g.description || '',
+        coverImage: normalizeImageUrl(g.cover_image, 1920),
+        rawCoverImage: g.cover_image || '',
+        posterImage: normalizeImageUrl(g.poster_image || g.cover_image, 900),
+        rawPosterImage: g.poster_image || g.cover_image || '',
+        logoImage: normalizeImageUrl(g.logo_image, 800),
+        videoUrl: g.video_url || '',
+        downloads,
+        team: safeJson(g.team_json, []),
+        instructions: safeJson(g.instructions_json, []),
+        instructionsMac: safeJson(g.instructions_mac_json, []),
+      };
+    });
+  const sims4Packs = rowsToObjects(raw.sims4Headers, raw.sims4Rows).map((p) => ({
+    id: p.id,
+    name: p.name,
+    category: p.category || 'expansion',
+    status: p.status === 'done' ? 'done' : 'wip',
+    isReleased: String(p.is_released || 'TRUE').toUpperCase() === 'TRUE',
+    progress: Math.max(0, Math.min(100, parseInt(p.progress || '0', 10) || 0)),
+    version: p.version || 'v1.0',
+    author: p.author || '',
+    badgeText: p.badge_text || '',
+    description: p.description || '',
+    coverImage: normalizeImageUrl(p.cover_image, 700),
+    rawCoverImage: p.cover_image || '',
+    downloadUrl: p.download_url || '',
+  }));
+  return { settings, team, games, sims4Packs };
+}
+async function fetchSheetTabCsv(spreadsheetId, sheetName) {
+  const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const text = await res.text();
+  if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+    throw new Error('Sheet requires public viewer access');
+  }
+  const parsed = parseCsv(text);
+  if (parsed.length < 1) throw new Error('Empty CSV');
+  return { headers: parsed[0], rows: parsed.slice(1) };
+}
+async function loadLiveCms(onUpdate) {
+  const snap = window.__INITIAL_CMS_SNAPSHOT;
+  const initialData = buildDataset(snap);
+  try {
+    const cachedStr = sessionStorage.getItem(CMS_CACHE_KEY);
+    if (cachedStr) {
+      const cached = JSON.parse(cachedStr);
+      if (Date.now() - cached.ts < CMS_CACHE_TTL_MS && cached.raw) {
+        setTimeout(() => refreshFromSheets(snap.spreadsheetId, onUpdate), 50);
+        return buildDataset(cached.raw);
+      }
+    }
+  } catch {}
+  refreshFromSheets(snap.spreadsheetId, onUpdate);
+  return initialData;
+}
+async function refreshFromSheets(spreadsheetId, onUpdate) {
+  if (!spreadsheetId || location.protocol === 'file:') return;
+  try {
+    const [g, s, t, cfg] = await Promise.all([
+      fetchSheetTabCsv(spreadsheetId, 'GAMES'),
+      fetchSheetTabCsv(spreadsheetId, 'SIMS4_PACKS'),
+      fetchSheetTabCsv(spreadsheetId, 'TEAM'),
+      fetchSheetTabCsv(spreadsheetId, 'SETTINGS'),
+    ]);
+    const raw = {
+      spreadsheetId,
+      gamesHeaders: g.headers,
+      gamesRows: g.rows,
+      sims4Headers: s.headers,
+      sims4Rows: s.rows,
+      teamHeaders: t.headers,
+      teamRows: t.rows,
+      settingsHeaders: cfg.headers,
+      settingsRows: cfg.rows,
+    };
+    try {
+      sessionStorage.setItem(CMS_CACHE_KEY, JSON.stringify({ ts: Date.now(), raw }));
+    } catch {}
+    if (typeof onUpdate === 'function') {
+      onUpdate(buildDataset(raw));
+    }
+  } catch {
+  }
+}
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+function imgTag(src, rawSrc, alt, cls = '', extra = '') {
+  const safeSrc = esc(src || '');
+  const safeRaw = esc(rawSrc || src || '');
+  return `<img src="${safeSrc}" alt="${esc(alt || '')}" class="${cls}" loading="lazy" decoding="async" onerror="window.__imgFallback(this,'${safeRaw}')" ${extra} />`;
+}
+const ICONS = {
+  star: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  sparkle: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>`,
+  download: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+  arrowLeft: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
+  arrowRight: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`,
+  search: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  check: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  copy: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+  external: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
+  heart: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+  facebook: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>`,
+  windows: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.949-1.801"/></svg>`,
+  apple: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 1.01-2.85-.9.04-2 .6-2.65 1.35-.58.66-.99 1.72-.94 2.76.99.08 1.96-.51 2.58-1.26"/></svg>`,
+  zoom: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>`,
+};
+function initStarfallCanvas() {
+  const canvas = document.getElementById('starfallCanvas');
+  if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, stars = [], meteors = [];
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    const count = Math.min(60, Math.floor((w * h) / 26000));
+    stars = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 1.15 + 0.3,
+      alpha: Math.random() * 0.55 + 0.12,
+      speed: Math.random() * 0.12 + 0.02,
+      phase: Math.random() * Math.PI * 2,
+      gold: Math.random() < 0.2,
+    }));
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  let lastMeteor = performance.now();
+  function tick(now) {
+    if (!document.hidden) {
+      ctx.clearRect(0, 0, w, h);
+      for (const s of stars) {
+        s.y -= s.speed;
+        if (s.y < -4) { s.y = h + 4; s.x = Math.random() * w; }
+        const tw = 0.55 + 0.45 * Math.sin(now * 0.0016 + s.phase);
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.gold
+          ? `rgba(253, 224, 138, ${(s.alpha * tw).toFixed(3)})`
+          : `rgba(186, 230, 253, ${(s.alpha * tw).toFixed(3)})`;
+        ctx.fill();
+      }
+      if (now - lastMeteor > 5500 && meteors.length < 1) {
+        lastMeteor = now + Math.random() * 3000;
+        meteors.push({ x: Math.random() * w * 0.7 + w * 0.2, y: Math.random() * h * 0.3, vx: -6, vy: 3.2, life: 0, maxLife: 48 });
+      }
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        m.x += m.vx; m.y += m.vy; m.life++;
+        const op = Math.sin((m.life / m.maxLife) * Math.PI) * 0.65;
+        const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 12, m.y - m.vy * 12);
+        grad.addColorStop(0, `rgba(253, 230, 138, ${op})`);
+        grad.addColorStop(0.45, `rgba(56, 189, 248, ${op * 0.6})`);
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x - m.vx * 12, m.y - m.vy * 12);
+        ctx.stroke();
+        if (m.life >= m.maxLife) meteors.splice(i, 1);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+function renderOverviewHtml(raw) {
+  if (!raw) return '';
+  const paras = String(raw).replace(/\r\n/g, '\n').split(/\n\s*\n+/).map((p) => p.trim()).filter(Boolean);
+  return `<div class="thai-prose">${paras.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
+}
+function renderDetailBlocksHtml(raw) {
+  if (!raw) return '';
+  const lines = String(raw).replace(/\r\n/g, '\n').split('\n');
+  const blocks = [];
+  let para = [], list = [];
+  const flushPara = () => { if (para.length) { blocks.push({ type: 'p', text: para.join('\n') }); para = []; } };
+  const flushList = () => { if (list.length) { blocks.push({ type: 'ul', items: [...list] }); list = []; } };
+  for (const line of lines) {
+    const t = line.trim();
+    if (!t) { flushPara(); flushList(); continue; }
+    const hMatch = t.match(/^\[(.+?)\]$/);
+    if (hMatch) { flushPara(); flushList(); blocks.push({ type: 'h', text: hMatch[1].trim() }); continue; }
+    const bMatch = t.match(/^(?:•|-|\*)\s+(.+)$/);
+    if (bMatch) { flushPara(); list.push(bMatch[1].trim()); continue; }
+    flushList();
+    para.push(t);
+  }
+  flushPara(); flushList();
+  return blocks
+    .map((b, i) => {
+      const prev = i > 0 ? blocks[i - 1] : null;
+      if (b.type === 'h') {
+        const cls = i > 0 && prev?.type === 'ul' ? 'detail-subhead detail-subhead--divided' : 'detail-subhead';
+        return `<h4 class="${cls}"><span class="detail-subhead-bar"></span>${esc(b.text)}</h4>`;
+      }
+      if (b.type === 'ul') {
+        const mt = prev && prev.type !== 'h' ? 'style="margin-top:12px"' : '';
+        return `<ul class="detail-list" ${mt}>${b.items.map((it) => `<li><span class="detail-list-dot"></span><span>${esc(it)}</span></li>`).join('')}</ul>`;
+      }
+      const mt = i > 0 && prev?.type !== 'h' ? 'margin-top:12px;' : '';
+      return `<p style="margin:0;${mt}font-size:14.75px;line-height:1.88;color:var(--text-2);white-space:pre-line;">${esc(b.text)}</p>`;
+    })
+    .join('');
+}
+function renderHoloCard(g) {
+  const isDone = g.status === 'done';
+  return `
+    <article class="holo-card" onmousemove="App.trackCard(event,this)" onclick="App.openGame('${esc(g.slug)}')" role="button" tabindex="0">
+      ${imgTag(g.posterImage || g.coverImage, g.rawPosterImage || g.rawCoverImage, g.title, 'holo-card__img')}
+      <div class="holo-card__scrim"></div>
+      <div class="holo-card__top">
+        <span class="mini-chip ${isDone ? 'mini-chip--gold' : 'mini-chip--cyan'}">${isDone ? '★ 100%' : `${g.progress}%`}</span>
+        <span class="mini-chip">${esc(g.client.split(',')[0].trim())}</span>
+      </div>
+      <div class="holo-card__body">
+        <div class="holo-card__genre">${esc(g.genre.split('/')[0].trim())}</div>
+        <h3 class="holo-card__title">${esc(g.title)}</h3>
+        <div class="glow-bar"><div class="glow-bar__fill" style="width:${g.progress}%"></div></div>
+      </div>
+    </article>
+  `;
+}
+function renderGameCreditsPanel(team) {
+  if (!team || !team.length) return '';
+  return `
+    <div class="obsidian-panel" style="padding:18px;">
+      <div class="card-label">ผู้จัดทำและผู้ร่วมแปล</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${team
+          .map((m) => {
+            const av = normalizeImageUrl(m.avatar, 300);
+            const inner = `
+              <div style="display:flex;align-items:center;gap:10px;">
+                ${
+                  av
+                    ? imgTag(av, m.avatar, m.name, '', 'style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid rgba(56,189,248,0.35);"')
+                    : `<div style="width:34px;height:34px;border-radius:50%;background:rgba(56,189,248,0.16);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;color:var(--crystal);">${esc(m.name.slice(0, 1))}</div>`
+                }
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:#fff;">${esc(m.name)}</div>
+                  ${m.role ? `<div style="font-size:11px;color:var(--text-3);">${esc(m.role)}</div>` : ''}
+                </div>
+              </div>
+            `;
+            return m.link
+              ? `<a href="${esc(m.link)}" target="_blank" rel="noopener noreferrer" class="obsidian-well" style="padding:9px 11px;display:flex;align-items:center;justify-content:space-between;">${inner}<span style="color:var(--crystal);">${ICONS.external}</span></a>`
+              : `<div class="obsidian-well" style="padding:9px 11px;">${inner}</div>`;
+          })
+          .join('')}
+      </div>
+    </div>
+  `;
+}
+function renderDonateWidget(settings, compact = false) {
+  const kbank = normalizeImageUrl(settings.kbank_qr_image, 900);
+  const truemoney = normalizeImageUrl(settings.truemoney_qr_image, 900);
+  return `
+    <section class="obsidian-panel" style="padding:${compact ? '24px 20px' : '36px 26px'};">
+      <div style="text-align:center;max-width:540px;margin:0 auto 24px;">
+        <span class="tag-pill tag-pill--gold"><span class="dot-live"></span> ร่วมสนับสนุนนักแปล</span>
+        <h2 style="font-family:var(--font-display);font-size:${compact ? '20px' : '24px'};font-weight:800;color:#fff;margin:10px 0 6px;">
+          เติมพลังให้ <span style="color:var(--crystal);">แปลเกมสู่ฝัน</span>
+        </h2>
+        <p style="font-size:14px;color:var(--text-2);margin:0;line-height:1.8;">
+          ม็อดทุกชิ้นแจกฟรี 100% ไม่มีระบบ VIP กั๊กเนื้อหา — ร่วมสนับสนุนค่ากาแฟตามศรัทธาเพื่อเป็นแรงใจในการแปลเกมใหม่ต่อไปครับ
+        </p>
+      </div>
+      <div class="qr-pair">
+        <div class="obsidian-well qr-box" onclick="App.openLightbox('${esc(kbank)}','MAKE by KBank (รองรับทุกธนาคาร / พร้อมเพย์)')">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-family:var(--font-display);font-size:12.5px;font-weight:700;color:var(--emerald);">● MAKE by KBank</span>
+            <span style="font-size:11px;color:var(--text-3);">${ICONS.zoom} ขยาย</span>
+          </div>
+          <div style="aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#000;">
+            ${imgTag(kbank, settings.kbank_qr_image, 'MAKE by KBank QR', '', 'style="width:100%;height:100%;object-fit:cover;"')}
+          </div>
+        </div>
+        <div class="obsidian-well qr-box" onclick="App.openLightbox('${esc(truemoney)}','TrueMoney Wallet')">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-family:var(--font-display);font-size:12.5px;font-weight:700;color:var(--gold);">● TrueMoney Wallet</span>
+            <span style="font-size:11px;color:var(--text-3);">${ICONS.zoom} ขยาย</span>
+          </div>
+          <div style="aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#000;">
+            ${imgTag(truemoney, settings.truemoney_qr_image, 'TrueMoney Wallet QR', '', 'style="width:100%;height:100%;object-fit:cover;"')}
+          </div>
+        </div>
+      </div>
+      ${
+        !compact
+          ? `<div style="margin-top:24px;padding-top:18px;border-top:1px solid var(--line-soft);text-align:center;font-size:13px;color:var(--text-3);line-height:1.75;">
+              ✦ ผลงานทั้งหมดเปิดให้ดาวน์โหลดฟรีสำหรับทุกคน ขอบพระคุณทุกกำลังใจที่มอบให้นักแปลครับ 🙏
+            </div>`
+          : ''
+      }
+    </section>
+  `;
+}
+function renderFooter(settings) {
+  const logo = normalizeImageUrl(settings.logo_image, 200);
+  return `
+    <footer class="site-footer">
+      <div class="container" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${imgTag(logo, settings.logo_image, 'แปลเกมสู่ฝัน', '', 'style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid rgba(56,189,248,0.4);"')}
+          <span style="font-family:var(--font-display);font-size:14px;font-weight:700;color:#fff;">${esc(settings.site_title || 'แปลเกมสู่ฝัน')}</span>
+          <span style="font-size:12.5px;color:var(--text-3);">· ม็อดแปลภาษาไทยฟรี 100%</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" class="btn-slim" style="padding:5px 12px;font-size:12px;" onclick="App.navigateSection('home')">หน้าแรก</button>
+          <button type="button" class="btn-slim" style="padding:5px 12px;font-size:12px;" onclick="App.navigateSection('catalog')">คลังม็อด</button>
+          <button type="button" class="btn-slim" style="padding:5px 12px;font-size:12px;" onclick="App.navigateSection('sims4')">The Sims 4</button>
+          <button type="button" class="btn-slim" style="padding:5px 12px;font-size:12px;" onclick="App.navigateSection('inzoi')">inZOI</button>
+          <button type="button" class="btn-slim btn-slim--gold" style="padding:5px 12px;font-size:12px;" onclick="App.navigateSection('donate')">★ โดเนท</button>
+        </div>
+      </div>
+    </footer>
+  `;
+}
+function renderGameDetailHtml(game, data) {
+  if (game.slug === 'the-sims-4') return renderSims4PageHtml(data, true);
+  if (game.slug === 'inzoi') return renderInzoiPageHtml(data, true);
+  const isDone = game.status === 'done';
+  const genres = game.genre.split('/').map((x) => x.trim()).filter(Boolean);
+  return `
+    <div style="position:relative;padding-bottom:56px;">
+      <div class="detail-backdrop">
+        ${imgTag(game.coverImage || game.posterImage, game.rawCoverImage || game.rawPosterImage, game.title)}
+      </div>
+      <div class="container" style="position:relative;z-index:2;padding-top:20px;">
+        <button type="button" class="btn-slim" onclick="App.closeGame()">
+          ${ICONS.arrowLeft} กลับหน้าคลังม็อด
+        </button>
+        <div class="detail-grid">
+          <aside class="detail-side">
+            <div class="detail-poster-box">
+              ${imgTag(game.posterImage || game.coverImage, game.rawPosterImage || game.rawCoverImage, game.title)}
+            </div>
+            <div class="obsidian-panel" style="padding:18px;">
+              <div class="card-label">ดาวน์โหลดม็อด</div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                ${
+                  game.downloads.length
+                    ? game.downloads
+                        .map((d, idx) => `
+                          <a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" class="${idx === 0 ? 'btn-crystal' : 'btn-slim'}" style="width:100%;text-align:center;">
+                            ${ICONS.download} <span>${esc(d.label)}</span>
+                          </a>
+                        `)
+                        .join('')
+                    : `<div class="obsidian-well" style="padding:12px;text-align:center;font-size:12.5px;color:var(--text-3);">อยู่ระหว่างพัฒนา</div>`
+                }
+              </div>
+            </div>
+            ${renderGameCreditsPanel(game.team)}
+          </aside>
+          <div class="detail-col">
+            <div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+                <span class="tag-pill ${isDone ? 'tag-pill--gold' : 'tag-pill--cyan'}"><span class="dot-live"></span> ${isDone ? 'แปลสมบูรณ์ 100%' : `กำลังแปล ${game.progress}%`}</span>
+                ${genres.map((g) => `<span class="tag-pill">${esc(g)}</span>`).join('')}
+                ${game.updatedAt ? `<span class="tag-pill">อัปเดต ${esc(game.updatedAt)}</span>` : ''}
+              </div>
+              <h1 style="font-family:var(--font-display);font-size:clamp(1.85rem,4vw,2.75rem);font-weight:800;color:#fff;margin:0;line-height:1.14;">
+                ${esc(game.title)}
+              </h1>
+            </div>
+            ${
+              game.overview
+                ? `<section class="obsidian-panel detail-card">
+                    <div class="card-label">เกี่ยวกับเกม (Overview)</div>
+                    ${renderOverviewHtml(game.overview)}
+                  </section>`
+                : ''
+            }
+            <section class="obsidian-panel detail-card">
+              <div class="card-label">ข้อมูลทางเทคนิค (Specifications)</div>
+              <div class="specs-4">
+                <div class="obsidian-well" style="padding:12px 14px;">
+                  <div style="font-family:var(--font-hud);font-size:9.5px;color:var(--text-3);">SUPPORTED GAME</div>
+                  <div style="font-family:var(--font-hud);font-size:14px;font-weight:700;color:#fff;margin-top:3px;">${esc(game.version || 'Latest')}</div>
+                </div>
+                <div class="obsidian-well" style="padding:12px 14px;">
+                  <div style="font-family:var(--font-hud);font-size:9.5px;color:var(--text-3);">PLATFORM</div>
+                  <div style="font-family:var(--font-hud);font-size:14px;font-weight:700;color:#fff;margin-top:3px;">${esc(game.client)}</div>
+                </div>
+                <div class="obsidian-well" style="padding:12px 14px;">
+                  <div style="font-family:var(--font-hud);font-size:9.5px;color:var(--text-3);">PATCH VER</div>
+                  <div style="font-family:var(--font-hud);font-size:14px;font-weight:700;color:#fff;margin-top:3px;">v${esc(game.translationVersion)}</div>
+                </div>
+                <div class="obsidian-well" style="padding:12px 14px;">
+                  <div style="font-family:var(--font-hud);font-size:9.5px;color:var(--text-3);">FILE SIZE</div>
+                  <div style="font-family:var(--font-hud);font-size:14px;font-weight:700;color:#fff;margin-top:3px;">${esc(game.fileSize || 'N/A')}</div>
+                </div>
+              </div>
+            </section>
+            <section class="obsidian-panel detail-card">
+              <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;">
+                <div class="card-label" style="margin-bottom:0;">ความคืบหน้าการแปล</div>
+                <div style="font-family:var(--font-hud);font-size:22px;font-weight:700;color:var(--gold);">${game.progress}%</div>
+              </div>
+              <div class="hud-bar-outer"><div class="hud-bar-inner" style="width:${game.progress}%"></div></div>
+            </section>
+            ${
+              game.videoUrl
+                ? `<section class="obsidian-panel detail-card">
+                    <div class="card-label">วิดีโอตัวอย่าง</div>
+                    <div style="position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;">
+                      <iframe src="${esc(game.videoUrl)}" title="${esc(game.title)}" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>
+                    </div>
+                  </section>`
+                : ''
+            }
+            <section class="obsidian-panel detail-card">
+              <div class="card-label">รายละเอียดการแปล</div>
+              ${game.shortDescription ? `<p class="detail-lead">${esc(game.shortDescription)}</p>` : ''}
+              ${renderDetailBlocksHtml(game.description)}
+            </section>
+            ${
+              game.instructions && game.instructions.length
+                ? `<section class="obsidian-panel detail-card">
+                    <div class="card-label">วิธีการลงม็อด (Installation Guide)</div>
+                    <div>
+                      ${game.instructions
+                        .map((st, idx) => {
+                          const stepImg = normalizeImageUrl(st.image, 1400);
+                          return `
+                            <div class="step-row">
+                              <div class="step-circle">${idx + 1}</div>
+                              <div style="flex:1;min-width:0;">
+                                ${st.text ? `<div style="font-size:14.5px;line-height:1.85;color:var(--text-2);white-space:pre-line;">${esc(st.text)}</div>` : ''}
+                                ${
+                                  stepImg
+                                    ? `<div style="margin-top:10px;max-width:480px;border-radius:10px;overflow:hidden;border:1px solid var(--line);cursor:zoom-in;" onclick="App.openLightbox('${esc(stepImg)}','ขั้นตอนที่ ${idx + 1}')">
+                                        ${imgTag(stepImg, st.image, `ขั้นตอนที่ ${idx + 1}`)}
+                                      </div>`
+                                    : ''
+                                }
+                              </div>
+                            </div>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                  </section>`
+                : ''
+            }
+            ${renderDonateWidget(data.settings, true)}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function renderHomePageHtml(data, homeFilter = 'all') {
+  const featured = [...data.games].filter((g) => g.heroRank < 900).sort((a, b) => a.heroRank - b.heroRank);
+  const heroSlides = (featured.length ? featured : data.games).slice(0, 5);
+  const activeHero = heroSlides[0];
+  const doneCount = data.games.filter((g) => g.status === 'done').length;
+  const filteredGames = data.games.filter((g) => {
+    if (homeFilter === 'done') return g.status === 'done';
+    if (homeFilter === 'wip') return g.status === 'wip';
+    return true;
+  });
+  const sims4Thumbs = data.sims4Packs.slice(1, 6);
+  const logo = normalizeImageUrl(data.settings.logo_image, 200);
+  return `
+    <!-- 1. SLEEK WIDESCREEN HERO + HAIRLINE CHAPTER INDEX -->
+    <section class="hero-sleek" id="heroStage">
+      <div class="hero-slides">
+        ${heroSlides
+          .map(
+            (g, i) => `
+          <div class="hero-slide ${i === 0 ? 'is-active' : ''}" data-index="${i}">
+            ${imgTag(g.coverImage || g.posterImage, g.rawCoverImage || g.rawPosterImage, g.title, 'hero-art')}
+          </div>
+        `
+          )
+          .join('')}
+      </div>
+      <div class="container hero-body">
+        <div style="max-width:600px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="tag-pill tag-pill--gold" id="heroBadge"><span class="dot-live"></span> ${esc(activeHero.heroBadge)}</span>
+            <span class="tag-pill" id="heroMeta">${esc(activeHero.client)} · ${activeHero.progress}%</span>
+          </div>
+          <h1 class="hero-title" id="heroTitle">${esc(activeHero.title)}</h1>
+          <p class="hero-desc" id="heroSummary">${esc(activeHero.shortDescription || activeHero.description)}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn-crystal" id="heroPrimaryBtn" onclick="App.openGame('${esc(activeHero.slug)}')">
+              ${ICONS.sparkle} <span>ดูรายละเอียด & ดาวน์โหลด</span>
+            </button>
+            <button type="button" class="btn-slim" onclick="App.navigateSection('catalog')">
+              <span>คลังม็อดทั้งหมด</span> ${ICONS.arrowRight}
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-index-bar">
+        <div class="container" style="padding:0;">
+          <div class="hero-index-row">
+            ${heroSlides
+              .map(
+                (g, i) => `
+              <button type="button" class="index-tab ${i === 0 ? 'is-active' : ''}" onclick="App.setHeroSlide(${i})">
+                <span class="index-line"></span>
+                <span class="index-num">${String(i + 1).padStart(2, '0')}</span>
+                <span class="index-name">${esc(g.title)}</span>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- 2. BORDERLESS 1-ROW STUDIO SIGNATURE & INLINE LINKS -->
+    <section class="studio-strip">
+      <div class="container studio-row">
+        <div class="studio-id">
+          ${imgTag(logo, data.settings.logo_image, 'แปลเกมสู่ฝัน', 'studio-avatar')}
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-family:var(--font-display);font-size:16px;font-weight:800;color:#fff;">แปลเกมสู่ฝัน</span>
+              <span class="tag-pill tag-pill--cyan" style="font-size:10px;padding:1px 8px;">FREE 100%</span>
+            </div>
+            <div style="font-size:13px;color:var(--text-3);margin-top:1px;">
+              นักแปลเกม PC อิสระชาวไทย — แปลด้วยใจให้ทุกคนเล่นเกมที่รักโดยไร้กำแพงภาษา
+            </div>
+          </div>
+        </div>
+        <div class="studio-links">
+          ${data.settings.facebook_url ? `<a href="${esc(data.settings.facebook_url)}" target="_blank" rel="noopener noreferrer" class="btn-slim">${ICONS.facebook} Facebook</a>` : ''}
+          ${data.settings.nexusmods_url ? `<a href="${esc(data.settings.nexusmods_url)}" target="_blank" rel="noopener noreferrer" class="btn-slim">${ICONS.star} Nexus Mods</a>` : ''}
+          ${data.settings.patreon_url ? `<a href="${esc(data.settings.patreon_url)}" target="_blank" rel="noopener noreferrer" class="btn-slim">${ICONS.sparkle} Patreon</a>` : ''}
+          <button type="button" class="btn-slim btn-slim--gold" onclick="App.navigateSection('donate')">${ICONS.heart} สนับสนุนนักแปล</button>
+        </div>
+      </div>
+    </section>
+    <!-- 3. CRISP 5-PER-ROW POSTER GALLERY -->
+    <section class="container reveal" style="padding-top:36px;">
+      <div class="section-bar">
+        <h2 class="section-heading">ผลงานม็อดแปลภาษาไทย</h2>
+        <div class="pill-tabs">
+          <button type="button" class="pill-tab ${homeFilter === 'all' ? 'is-active' : ''}" onclick="App.setHomeFilter('all')">ทั้งหมด (${data.games.length})</button>
+          <button type="button" class="pill-tab ${homeFilter === 'done' ? 'is-active' : ''}" onclick="App.setHomeFilter('done')">เสร็จแล้ว (${doneCount})</button>
+          <button type="button" class="pill-tab ${homeFilter === 'wip' ? 'is-active' : ''}" onclick="App.setHomeFilter('wip')">กำลังแปล (${data.games.length - doneCount})</button>
+        </div>
+      </div>
+      <div class="cards-grid">
+        ${filteredGames.map((g) => renderHoloCard(g)).join('')}
+      </div>
+      <!-- 4. SLIM COMPACT HUB RIBBONS (SIMS 4 & INZOI) -->
+      <div class="slim-ribbons">
+        <div class="ribbon-bar" onclick="App.navigateSection('sims4')">
+          <div>
+            <div style="font-family:var(--font-hud);font-size:10.5px;font-weight:700;letter-spacing:0.1em;color:var(--emerald);">◆ THE SIMS 4 HUB</div>
+            <div style="font-family:var(--font-display);font-size:16px;font-weight:800;color:#fff;margin:2px 0;">คลังภาคเสริม & ม็อดแปลไทย (${data.sims4Packs.length} รายการ)</div>
+            <div style="font-size:12.5px;color:var(--text-3);">ค้นหาสถานะ Expansion, Game Pack, Stuff Pack และม็อดเสริม</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="mini-thumbs">
+              ${sims4Thumbs.map((p) => imgTag(p.coverImage, p.rawCoverImage, p.name)).join('')}
+            </div>
+            <span class="btn-slim" style="padding:7px 13px;font-size:12px;">เปิดดู ${ICONS.arrowRight}</span>
+          </div>
+        </div>
+        <div class="ribbon-bar" onclick="App.navigateSection('inzoi')">
+          <div>
+            <div style="font-family:var(--font-hud);font-size:10.5px;font-weight:700;letter-spacing:0.1em;color:var(--gold);">★ INZOI GUIDE · 100%</div>
+            <div style="font-family:var(--font-display);font-size:16px;font-weight:800;color:#fff;margin:2px 0;">คู่มือลงม็อด inZOI</div>
+            <div style="font-size:12.5px;color:var(--text-3);">รองรับ Windows & macOS</div>
+          </div>
+          <span class="btn-slim" style="padding:7px 13px;font-size:12px;">วิธีติดตั้ง ${ICONS.arrowRight}</span>
+        </div>
+      </div>
+    </section>
+  `;
+}
+function getCatalogFilteredGames(data, state) {
+  const q = (state.catalogQuery || '').trim().toLowerCase();
+  const statusFilter = state.catalogFilter || 'all';
+  return data.games.filter((g) => {
+    if (statusFilter === 'done' && g.status !== 'done') return false;
+    if (statusFilter === 'wip' && g.status !== 'wip') return false;
+    if (q && !`${g.title} ${g.genre} ${g.shortDescription} ${g.client}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function renderCatalogCardsOnly(data, state) {
+  const filtered = getCatalogFilteredGames(data, state);
+  return filtered.length
+    ? `<div class="cards-grid">${filtered.map((g) => renderHoloCard(g)).join('')}</div>`
+    : `<div class="obsidian-panel" style="padding:40px 20px;text-align:center;color:var(--text-3);">ไม่พบเกมที่ค้นหา "${esc(state.catalogQuery)}"</div>`;
+}
+function renderCatalogPageHtml(data, state) {
+  const statusFilter = state.catalogFilter || 'all';
+  return `
+    <div class="container" style="padding-top:32px;padding-bottom:56px;">
+      <div style="margin-bottom:18px;">
+        <h1 class="section-heading" style="font-size:22px;">คลังม็อดแปลภาษาไทยทั้งหมด</h1>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-ico">${ICONS.search}</span>
+          <input type="search" id="catalogSearchInput" class="search-input" placeholder="ค้นหาชื่อเกม แนวเกม หรือแพลตฟอร์ม..." value="${esc(state.catalogQuery || '')}" oninput="App.setCatalogQuery(this.value)" />
+        </div>
+        <div class="pill-tabs">
+          <button type="button" class="pill-tab ${statusFilter === 'all' ? 'is-active' : ''}" onclick="App.setCatalogFilter('all')">ทั้งหมด (${data.games.length})</button>
+          <button type="button" class="pill-tab ${statusFilter === 'done' ? 'is-active' : ''}" onclick="App.setCatalogFilter('done')">เสร็จ 100%</button>
+          <button type="button" class="pill-tab ${statusFilter === 'wip' ? 'is-active' : ''}" onclick="App.setCatalogFilter('wip')">กำลังแปล</button>
+        </div>
+      </div>
+      <div id="catalogResultsHost">
+        ${renderCatalogCardsOnly(data, state)}
+      </div>
+    </div>
+  `;
+}
+function renderSims4CardsOnly(data, state, primaryUrl) {
+  const cat = state.sims4Category || 'all';
+  const q = (state.sims4Query || '').trim().toLowerCase();
+  const catLabels = { expansion: 'Expansion', gamepack: 'Game Pack', stuffpack: 'Stuff Pack', mod: 'Mod เสริม' };
+  const packs = data.sims4Packs.filter((p) => {
+    if (cat !== 'all' && p.category !== cat) return false;
+    if (q && !`${p.name} ${p.description} ${p.author}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (!packs.length) {
+    return `<div class="obsidian-panel" style="padding:40px 20px;text-align:center;color:var(--text-3);margin-bottom:36px;">ไม่พบภาคเสริมหรือม็อดที่ค้นหา "${esc(state.sims4Query)}"</div>`;
+  }
+  return `
+    <div class="cards-grid" style="margin-bottom:36px;">
+      ${packs
+        .map((p) => {
+          const dl = p.downloadUrl || (p.category !== 'mod' && p.isReleased ? primaryUrl : '');
+          const isDone = p.isReleased && p.progress >= 100;
+          const statusLabel = p.isReleased ? `${isDone ? '★ ' : ''}${p.progress}%` : `กำลังแปล ${p.progress}%`;
+          const subLabel = p.author ? `${catLabels[p.category] || p.category} · ${p.author}` : (catLabels[p.category] || p.category);
+          const inner = `
+            ${imgTag(p.coverImage, p.rawCoverImage, p.name, 'holo-card__img')}
+            <div class="holo-card__scrim"></div>
+            <div class="holo-card__top">
+              <span class="mini-chip ${p.isReleased ? 'mini-chip--gold' : 'mini-chip--cyan'}">${esc(statusLabel)}</span>
+              <span class="mini-chip">${esc(p.category === 'mod' ? 'Mod' : catLabels[p.category] || p.category)}</span>
+            </div>
+            <div class="holo-card__body">
+              <div class="holo-card__genre">${esc(subLabel)}</div>
+              <h3 class="holo-card__title">${esc(p.name)}</h3>
+              <div class="glow-bar"><div class="glow-bar__fill" style="width:${p.progress}%"></div></div>
+            </div>
+          `;
+          return dl
+            ? `<a href="${esc(dl)}" target="_blank" rel="noopener noreferrer" class="holo-card" onmousemove="App.trackCard(event,this)" title="คลิกเพื่อเปิดหน้าดาวน์โหลด">${inner}</a>`
+            : `<article class="holo-card" style="cursor:default;opacity:0.8;" onmousemove="App.trackCard(event,this)">${inner}</article>`;
+        })
+        .join('')}
+    </div>
+  `;
+}
+function renderSims4PageHtml(data, showBackBtn = false) {
+  const game = data.games.find((g) => g.slug === 'the-sims-4') || {
+    title: 'The Sims 4', version: 'Latest', client: 'EA App, Steam', description: '', downloads: [],
+  };
+  const st = App.state;
+  const cat = st.sims4Category || 'all';
+  const catCounts = {
+    all: data.sims4Packs.length,
+    expansion: data.sims4Packs.filter((p) => p.category === 'expansion').length,
+    gamepack: data.sims4Packs.filter((p) => p.category === 'gamepack').length,
+    stuffpack: data.sims4Packs.filter((p) => p.category === 'stuffpack').length,
+    mod: data.sims4Packs.filter((p) => p.category === 'mod').length,
+  };
+  const primaryUrl = game.downloads?.[0]?.url || 'https://www.curseforge.com/sims4/translations/gamesufun-thai-localization';
+  return `
+    <div class="container" style="padding-top:24px;padding-bottom:56px;">
+      ${showBackBtn ? `<div style="margin-bottom:14px;"><button type="button" class="btn-slim" onclick="App.closeGame()">${ICONS.arrowLeft} ย้อนกลับ</button></div>` : ''}
+      <div class="obsidian-panel" style="padding:24px 28px;margin-bottom:28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;">
+        <div style="max-width:640px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="tag-pill tag-pill--cyan" style="color:#a7f3d0;border-color:rgba(52,211,153,0.45);">◆ THE SIMS 4 THAI HUB</span>
+            <span class="tag-pill">${esc(game.version)} · ${esc(game.client)}</span>
+          </div>
+          <h1 style="font-family:var(--font-display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;color:#fff;margin:0 0 6px;">The Sims 4 ภาษาไทย & คลังส่วนเสริม</h1>
+          <p style="font-size:14px;color:var(--text-2);margin:0;">${esc(game.description)}</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a href="${esc(primaryUrl)}" target="_blank" rel="noopener noreferrer" class="btn-crystal">${ICONS.download} <span>ดาวน์โหลดตัวหลัก</span></a>
+          <a href="#sims4InstallGuide" class="btn-slim">วิธีลงม็อด</a>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-ico">${ICONS.search}</span>
+          <input type="search" id="sims4SearchInput" class="search-input" placeholder="ค้นหาภาคเสริม หรือม็อด..." value="${esc(st.sims4Query || '')}" oninput="App.setSims4Query(this.value)" />
+        </div>
+        <div class="pill-tabs">
+          <button type="button" class="pill-tab ${cat === 'all' ? 'is-active' : ''}" onclick="App.setSims4Category('all')">ทั้งหมด (${catCounts.all})</button>
+          <button type="button" class="pill-tab ${cat === 'expansion' ? 'is-active' : ''}" onclick="App.setSims4Category('expansion')">Expansion (${catCounts.expansion})</button>
+          <button type="button" class="pill-tab ${cat === 'gamepack' ? 'is-active' : ''}" onclick="App.setSims4Category('gamepack')">Game Pack (${catCounts.gamepack})</button>
+          <button type="button" class="pill-tab ${cat === 'stuffpack' ? 'is-active' : ''}" onclick="App.setSims4Category('stuffpack')">Stuff Pack (${catCounts.stuffpack})</button>
+          <button type="button" class="pill-tab ${cat === 'mod' ? 'is-active' : ''}" onclick="App.setSims4Category('mod')">Mods (${catCounts.mod})</button>
+        </div>
+      </div>
+      <div id="sims4ResultsHost">
+        ${renderSims4CardsOnly(data, st, primaryUrl)}
+      </div>
+      <section id="sims4InstallGuide" class="obsidian-panel detail-card" style="margin-bottom:28px;">
+        <div class="card-label">วิธีติดตั้งม็อดภาษาไทย The Sims 4</div>
+        <div class="step-row">
+          <div class="step-circle">1</div>
+          <div style="font-size:14px;color:var(--text-2);"><strong style="color:#fff;">ดาวน์โหลดไฟล์ .package</strong> — แตกไฟล์ .zip ออกจะได้ไฟล์นามสกุล <code style="color:var(--emerald);">.package</code></div>
+        </div>
+        <div class="step-row">
+          <div class="step-circle">2</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:14px;color:#fff;font-weight:600;margin-bottom:6px;">วางไฟล์ลงในโฟลเดอร์ Mods:</div>
+            <div class="obsidian-well" style="padding:9px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+              <code style="font-size:12.5px;color:var(--crystal);">Documents\\Electronic Arts\\The Sims 4\\Mods</code>
+              <button type="button" class="btn-slim" id="copySimsPathBtn" style="padding:5px 12px;font-size:11.5px;" onclick="App.copyText('Documents\\\\Electronic Arts\\\\The Sims 4\\\\Mods', 'copySimsPathBtn')">${ICONS.copy} <span>คัดลอก</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-circle">3</div>
+          <div style="font-size:14px;color:var(--text-2);"><strong style="color:#fff;">เปิดใช้งาน Mods ในตั้งค่าเกม</strong> — ไปที่ Options → Game Options → Other แล้วติ๊กเปิด Enable Custom Content and Mods และ Script Mods Allowed</div>
+        </div>
+      </section>
+      ${game.team && game.team.length ? `<div style="margin-bottom:28px;">${renderGameCreditsPanel(game.team)}</div>` : ''}
+      ${renderDonateWidget(data.settings, true)}
+    </div>
+  `;
+}
+function renderInzoiPageHtml(data, showBackBtn = false) {
+  const game = data.games.find((g) => g.slug === 'inzoi') || { title: 'inZOI', description: '', instructions: [], downloads: [] };
+  const os = App.state.inzoiOs || 'windows';
+  const mode = App.state.inzoiMode || 'grid';
+  const stepIdx = App.state.inzoiStep || 0;
+  const steps = os === 'windows' ? game.instructions || [] : game.instructionsMac || [];
+  const macUrl = game.downloads?.[0]?.url || 'https://www.nexusmods.com/inzoi/mods/671';
+  return `
+    <div class="container" style="padding-top:24px;padding-bottom:56px;">
+      ${showBackBtn ? `<div style="margin-bottom:14px;"><button type="button" class="btn-slim" onclick="App.closeGame()">${ICONS.arrowLeft} ย้อนกลับ</button></div>` : ''}
+      <div class="obsidian-panel" style="padding:24px 28px;margin-bottom:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;">
+        <div style="max-width:620px;">
+          <span class="tag-pill tag-pill--gold" style="margin-bottom:8px;">★ แปลเสร็จสมบูรณ์ 100%</span>
+          <h1 style="font-family:var(--font-display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;color:#fff;margin:0 0 6px;">inZOI ม็อดภาษาไทยฉบับสมบูรณ์</h1>
+          <p style="font-size:14px;color:var(--text-2);margin:0;">${esc(game.description)}</p>
+        </div>
+        <div class="pill-tabs">
+          <button type="button" class="pill-tab ${os === 'windows' ? 'is-active' : ''}" onclick="App.setInzoiOs('windows')">${ICONS.windows} Windows (Steam)</button>
+          <button type="button" class="pill-tab ${os === 'mac' ? 'is-active' : ''}" onclick="App.setInzoiOs('mac')">${ICONS.apple} macOS</button>
+        </div>
+      </div>
+      ${
+        os === 'mac'
+          ? `<div class="obsidian-panel detail-card" style="max-width:620px;margin:0 auto 32px;text-align:center;">
+              <h3 style="font-family:var(--font-display);font-size:19px;font-weight:800;color:#fff;margin:0 0 8px;">ดาวน์โหลดม็อดภาษาไทยสำหรับ macOS</h3>
+              <p style="font-size:14px;color:var(--text-2);margin:0 auto 18px;">ดาวน์โหลดแพ็กเกจภาษาไทยสำหรับ inZOI บน Mac ได้จากหน้า Nexus Mods อย่างเป็นทางการของเพจ</p>
+              <a href="${esc(macUrl)}" target="_blank" rel="noopener noreferrer" class="btn-crystal">${ICONS.download} <span>เปิดหน้าดาวน์โหลด Nexus Mods</span> ${ICONS.external}</a>
+            </div>`
+          : `
+            <div class="toolbar">
+              <div style="font-family:var(--font-display);font-size:16px;font-weight:700;color:#fff;">คู่มือติดตั้งผ่านเมนูในเกม (${steps.length} ขั้นตอน)</div>
+              <div class="pill-tabs">
+                <button type="button" class="pill-tab ${mode === 'grid' ? 'is-active' : ''}" onclick="App.setInzoiMode('grid')">ดูทั้งหมด</button>
+                <button type="button" class="pill-tab ${mode === 'walkthrough' ? 'is-active' : ''}" onclick="App.setInzoiMode('walkthrough')">ทีละขั้นตอน</button>
+              </div>
+            </div>
+            ${
+              mode === 'walkthrough' && steps.length
+                ? (() => {
+                    const cur = steps[stepIdx] || steps[0];
+                    const curImg = normalizeImageUrl(cur.image, 1400);
+                    return `
+                      <div class="obsidian-panel detail-card" style="max-width:680px;margin:0 auto 32px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                          <span class="tag-pill tag-pill--cyan">STEP ${stepIdx + 1} / ${steps.length}</span>
+                          <div style="display:flex;gap:6px;">
+                            <button type="button" class="btn-slim" ${stepIdx === 0 ? 'disabled style="opacity:0.4;"' : ''} onclick="App.setInzoiStep(${stepIdx - 1})">${ICONS.arrowLeft} ก่อนหน้า</button>
+                            <button type="button" class="btn-crystal" style="padding:7px 16px;font-size:12.5px;" ${stepIdx >= steps.length - 1 ? 'disabled style="opacity:0.4;"' : ''} onclick="App.setInzoiStep(${stepIdx + 1})">ถัดไป ${ICONS.arrowRight}</button>
+                          </div>
+                        </div>
+                        ${cur.text ? `<p style="font-size:14px;font-weight:600;color:#fff;margin:0 0 12px;">${esc(cur.text)}</p>` : ''}
+                        <div style="border-radius:10px;overflow:hidden;background:#000;cursor:zoom-in;" onclick="App.openLightbox('${esc(curImg)}','ขั้นตอนที่ ${stepIdx + 1}')">
+                          ${imgTag(curImg, cur.image, `Step ${stepIdx + 1}`, '', 'style="width:100%;max-height:480px;object-fit:contain;margin:0 auto;"')}
+                        </div>
+                      </div>
+                    `;
+                  })()
+                : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:32px;">
+                    ${steps
+                      .map((st, idx) => {
+                        const im = normalizeImageUrl(st.image, 900);
+                        return `
+                          <div class="obsidian-panel" style="padding:10px;cursor:zoom-in;" onclick="App.openLightbox('${esc(im)}','ขั้นตอนที่ ${idx + 1}')">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                              <span class="mini-chip mini-chip--cyan">STEP ${idx + 1}</span>
+                              <span style="font-size:11px;color:var(--text-3);">${ICONS.zoom}</span>
+                            </div>
+                            <div style="aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#000;">
+                              ${imgTag(im, st.image, `ขั้นตอนที่ ${idx + 1}`, '', 'style="width:100%;height:100%;object-fit:cover;"')}
+                            </div>
+                            ${st.text ? `<div style="margin-top:8px;font-size:12.5px;color:var(--text-2);">${esc(st.text)}</div>` : ''}
+                          </div>
+                        `;
+                      })
+                      .join('')}
+                  </div>`
+            }
+          `
+      }
+      ${game.team && game.team.length ? `<div style="margin-bottom:28px;">${renderGameCreditsPanel(game.team)}</div>` : ''}
+      ${renderDonateWidget(data.settings, true)}
+    </div>
+  `;
+}
+function renderDonatePageHtml(data) {
+  return `
+    <div class="container" style="padding-top:36px;padding-bottom:60px;max-width:760px;">
+      ${renderDonateWidget(data.settings, false)}
+    </div>
+  `;
+}
+const App = {
+  data: null,
+  heroTimerId: null,
+  heroIndex: 0,
+  savedScrollY: 0,
+  state: {
+    activeView: window.__PAGE_VIEW || 'home',
+    activeGameSlug: null,
+    homeFilter: 'all',
+    catalogQuery: '',
+    catalogFilter: 'all',
+    sims4Category: 'all',
+    sims4Query: '',
+    inzoiOs: 'windows',
+    inzoiMode: 'grid',
+    inzoiStep: 0,
+  },
+  async init() {
+    initStarfallCanvas();
+    this.data = await loadLiveCms((freshData) => {
+      this.data = freshData;
+      this.render(true);
+    });
+    this.syncFromHash();
+    window.addEventListener('hashchange', () => this.syncFromHash());
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.closeLightbox(); });
+    this.render();
+  },
+  trackCard(e, el) {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    el.style.setProperty('--my', `${e.clientY - r.top}px`);
+  },
+  syncFromHash() {
+    const h = (location.hash || '').replace(/^#/, '');
+    if (h.startsWith('game=')) {
+      const slug = decodeURIComponent(h.slice(5));
+      if (this.data?.games.some((g) => g.slug === slug)) {
+        this.state.activeGameSlug = slug;
+        this.render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+    }
+    if (['home', 'catalog', 'sims4', 'inzoi', 'donate'].includes(h)) {
+      this.state.activeGameSlug = null;
+      this.state.activeView = h;
+      this.render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  },
+  navigateSection(viewName) {
+    const urlMap = {
+      home: this.data?.settings?.nav_home_url,
+      catalog: this.data?.settings?.nav_catalog_url,
+      sims4: this.data?.settings?.nav_sims4_url,
+      inzoi: this.data?.settings?.nav_inzoi_url,
+      donate: this.data?.settings?.nav_donate_url,
+    };
+    const configuredUrl = (urlMap[viewName] || '').trim();
+    if (configuredUrl) { window.open(configuredUrl, '_top'); return; }
+    this.state.activeGameSlug = null;
+    this.state.activeView = viewName;
+    history.replaceState(null, '', `#${viewName}`);
+    this.render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+  openGame(slug) {
+    this.savedScrollY = window.scrollY || 0;
+    this.state.activeGameSlug = slug;
+    history.pushState(null, '', `#game=${encodeURIComponent(slug)}`);
+    this.render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+  closeGame() {
+    this.state.activeGameSlug = null;
+    history.replaceState(null, '', `#${this.state.activeView}`);
+    this.render();
+    window.scrollTo({ top: this.savedScrollY || 0, behavior: 'instant' });
+  },
+  setHomeFilter(f) { this.state.homeFilter = f; this.render(true); },
+  setCatalogFilter(f) { this.state.catalogFilter = f; this.render(true); },
+  setCatalogQuery(q) {
+    this.state.catalogQuery = q;
+    const host = document.getElementById('catalogResultsHost');
+    if (host && this.data) {
+      host.innerHTML = renderCatalogCardsOnly(this.data, this.state);
+    } else {
+      this.render(true);
+    }
+  },
+  setSims4Category(c) { this.state.sims4Category = c; this.render(true); },
+  setSims4Query(q) {
+    this.state.sims4Query = q;
+    const host = document.getElementById('sims4ResultsHost');
+    if (host && this.data) {
+      const game = this.data.games.find((g) => g.slug === 'the-sims-4');
+      const primaryUrl = game?.downloads?.[0]?.url || 'https://www.curseforge.com/sims4/translations/gamesufun-thai-localization';
+      host.innerHTML = renderSims4CardsOnly(this.data, this.state, primaryUrl);
+    } else {
+      this.render(true);
+    }
+  },
+  setInzoiOs(os) { this.state.inzoiOs = os; this.state.inzoiStep = 0; this.render(true); },
+  setInzoiMode(m) { this.state.inzoiMode = m; this.render(true); },
+  setInzoiStep(idx) { this.state.inzoiStep = Math.max(0, idx); this.render(true); },
+  setHeroSlide(idx) {
+    const slides = document.querySelectorAll('.hero-slide');
+    const tabs = document.querySelectorAll('.index-tab');
+    if (!slides.length || !this.data) return;
+    const featured = [...this.data.games].filter((g) => g.heroRank < 900).sort((a, b) => a.heroRank - b.heroRank);
+    const heroList = (featured.length ? featured : this.data.games).slice(0, 5);
+    this.heroIndex = ((idx % slides.length) + slides.length) % slides.length;
+    const g = heroList[this.heroIndex];
+    slides.forEach((s, i) => s.classList.toggle('is-active', i === this.heroIndex));
+    tabs.forEach((t, i) => {
+      t.classList.remove('is-active');
+      if (i === this.heroIndex) {
+        void t.offsetWidth;
+        t.classList.add('is-active');
+      }
+    });
+    if (g) {
+      const badgeEl = document.getElementById('heroBadge');
+      const metaEl = document.getElementById('heroMeta');
+      const titleEl = document.getElementById('heroTitle');
+      const sumEl = document.getElementById('heroSummary');
+      const btnEl = document.getElementById('heroPrimaryBtn');
+      if (badgeEl) badgeEl.innerHTML = `<span class="dot-live"></span> ${esc(g.heroBadge)}`;
+      if (metaEl) metaEl.textContent = `${g.client} · ${g.progress}%`;
+      if (titleEl) titleEl.textContent = g.title;
+      if (sumEl) sumEl.textContent = g.shortDescription || g.description;
+      if (btnEl) btnEl.setAttribute('onclick', `App.openGame('${esc(g.slug)}')`);
+    }
+    this.startHeroTimer(slides.length);
+  },
+  startHeroTimer(count) {
+    clearTimeout(this.heroTimerId);
+    if (count <= 1) return;
+    this.heroTimerId = setTimeout(() => { this.setHeroSlide(this.heroIndex + 1); }, 6000);
+  },
+  bindEffects() {
+    const slides = document.querySelectorAll('.hero-slide');
+    if (slides.length > 1) {
+      this.startHeroTimer(slides.length);
+      const stage = document.getElementById('heroStage');
+      if (stage) {
+        let sx = 0;
+        stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+        stage.addEventListener('touchend', (e) => {
+          const dx = e.changedTouches[0].clientX - sx;
+          if (Math.abs(dx) > 45) this.setHeroSlide(this.heroIndex + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+      }
+    }
+    if ('IntersectionObserver' in window) {
+      const revIo = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) { en.target.classList.add('is-visible'); revIo.unobserve(en.target); }
+          });
+        },
+        { threshold: 0.05 }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => revIo.observe(el));
+    } else {
+      document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
+    }
+  },
+  openLightbox(src, caption) {
+    const lb = document.getElementById('globalLightbox');
+    const img = document.getElementById('lightboxImg');
+    const cap = document.getElementById('lightboxCap');
+    if (!lb || !img) return;
+    img.src = src;
+    if (cap) cap.textContent = caption || '';
+    lb.classList.add('is-open');
+  },
+  closeLightbox() {
+    const lb = document.getElementById('globalLightbox');
+    if (lb) lb.classList.remove('is-open');
+  },
+  copyText(text, btnId) {
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+    const btn = document.getElementById(btnId);
+    if (btn) {
+      const orig = btn.innerHTML;
+      btn.innerHTML = `${ICONS.check} <span>คัดลอกแล้ว</span>`;
+      setTimeout(() => { btn.innerHTML = orig; }, 2000);
+    }
+  },
+  render(preserveHero = false) {
+    clearTimeout(this.heroTimerId);
+    const root = document.getElementById('appRoot');
+    if (!root || !this.data) return;
+    let mainHtml = '';
+    if (this.state.activeGameSlug) {
+      const g = this.data.games.find((x) => x.slug === this.state.activeGameSlug);
+      mainHtml = g ? renderGameDetailHtml(g, this.data) : renderHomePageHtml(this.data, this.state.homeFilter);
+    } else if (this.state.activeView === 'catalog') {
+      mainHtml = renderCatalogPageHtml(this.data, this.state);
+    } else if (this.state.activeView === 'sims4') {
+      mainHtml = renderSims4PageHtml(this.data, false);
+    } else if (this.state.activeView === 'inzoi') {
+      mainHtml = renderInzoiPageHtml(this.data, false);
+    } else if (this.state.activeView === 'donate') {
+      mainHtml = renderDonatePageHtml(this.data);
+    } else {
+      mainHtml = renderHomePageHtml(this.data, this.state.homeFilter);
+    }
+    root.innerHTML = `<main style="flex:1;">${mainHtml}</main>${renderFooter(this.data.settings)}`;
+    if (!preserveHero) this.heroIndex = 0;
+    this.bindEffects();
+  },
+};
+window.App = App;
+document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>

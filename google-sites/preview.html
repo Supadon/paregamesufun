@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Sites Preview — แปลเกมสู่ฝัน</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #000000; color: #ffffff; font-family: 'Anuphan', 'Space Grotesk', sans-serif; overflow: hidden; }
+    .gs-topbar {
+      height: 56px;
+      background: #000000;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      gap: 16px;
+    }
+    .gs-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .gs-brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+    .gs-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .gs-tab {
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #a3b3cc;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.22s;
+    }
+    .gs-tab:hover { color: #ffffff; }
+    .gs-tab.active {
+      color: #ffffff;
+      font-weight: 700;
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+    }
+    .gs-frame {
+      width: 100%;
+      height: calc(100vh - 56px);
+      border: 0;
+      display: block;
+      background: #000000;
+    }
+  </style>
+</head>
+<body>
+  <header class="gs-topbar">
+    <div class="gs-brand" onclick="switchTab('dist/01-home.html', document.querySelector('.gs-tab'))">
+      <img src="https://drive.google.com/thumbnail?id=1Aa3SARQn7yTBMoo-Qy0XVBok4UP3_z7e&sz=w200" onerror="this.src='../public/logo.jpg'" alt="Logo" />
+      <span>แปลเกมสู่ฝัน</span>
+    </div>
+    <nav class="gs-nav">
+      <button class="gs-tab active" onclick="switchTab('dist/01-home.html', this)">หน้าแรก</button>
+      <button class="gs-tab" onclick="switchTab('dist/02-mods-catalog.html', this)">คลังม็อด</button>
+      <button class="gs-tab" onclick="switchTab('dist/03-the-sims-4.html', this)">The Sims 4</button>
+      <button class="gs-tab" onclick="switchTab('dist/04-inzoi.html', this)">inZOI</button>
+      <button class="gs-tab" onclick="switchTab('dist/05-donate.html', this)">สนับสนุนเรา</button>
+    </nav>
+  </header>
+  <iframe id="embedFrame" class="gs-frame" src="dist/01-home.html" title="Google Sites Full-Page Embed Simulator"></iframe>
+  <script>
+    function switchTab(src, btn) {
+      document.getElementById('embedFrame').src = src;
+      document.querySelectorAll('.gs-tab').forEach((b) => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
